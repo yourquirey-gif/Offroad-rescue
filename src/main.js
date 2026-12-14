@@ -14,8 +14,10 @@ import {
   TransformNode,
   ShadowGenerator,
   VertexBuffer,
-  VertexData
+  VertexData,
+  SceneLoader
 } from "@babylonjs/core";
+import "@babylonjs/loaders/glTF";
 import "./styles.css";
 import "./lobby.js";
 
@@ -133,116 +135,37 @@ function createRescueBase(scene, materials) {
   return {floor};
 }
 
-function createVehicle(scene, materials) {
+async function createVehicle(scene, materials) {
+  // CC0 realistic off-road 4x4 GLB with embedded PBR textures.
+  // Asset: Mint "Off-Road 4x4 Vehicle", 19,482 triangles, CC0 1.0.
   const root = new TransformNode("trail-scout-root", scene);
-
-  const chassis = MeshBuilder.CreateBox("vehicle-chassis", {
-    width: 2.15,
-    height: 0.62,
-    depth: 4.1
-  }, scene);
-  chassis.position.y = 1.08;
-  chassis.parent = root;
-  chassis.material = materials.vehiclePaint;
-  chassis.receiveShadows = true;
-
-  const cabin = MeshBuilder.CreateBox("vehicle-cabin", {
-    width: 1.82,
-    height: 1.02,
-    depth: 1.95
-  }, scene);
-  cabin.position.set(0, 1.86, -0.25);
-  cabin.parent = root;
-  cabin.material = materials.vehiclePaint;
-  cabin.receiveShadows = true;
-
-  const glass = MeshBuilder.CreateBox("vehicle-glass", {
-    width: 1.72,
-    height: 0.73,
-    depth: 1.83
-  }, scene);
-  glass.position.set(0, 1.9, -0.25);
-  glass.parent = root;
-  glass.material = materials.glass;
-
-  const wheelPositions = [
-    [-1.08, 0.62, 1.34],
-    [1.08, 0.62, 1.34],
-    [-1.08, 0.62, -1.35],
-    [1.08, 0.62, -1.35]
-  ];
-
-  const wheels = wheelPositions.map(([x, y, z], index) => {
-    const wheel = MeshBuilder.CreateCylinder(`wheel-${index}`, {
-      diameter: 0.94,
-      height: 0.34,
-      tessellation: 20
-    }, scene);
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(x, y, z);
-    wheel.parent = root;
-    wheel.material = materials.rubber;
-    wheel.receiveShadows = true;
-    return wheel;
-  });
-
-  const bumper = MeshBuilder.CreateBox("front-bumper", {width:2.28,height:.22,depth:.24}, scene);
-  bumper.position.set(0,.83,2.12); bumper.parent=root; bumper.material=materials.metal;
-  const details=[];
-  const addBox=(name,size,pos,material)=>{
-    const mesh=MeshBuilder.CreateBox(name,size,scene);mesh.position.set(...pos);mesh.parent=root;mesh.material=material;details.push(mesh);return mesh;
-  };
-  addBox("front-grille",{width:1.02,height:.34,depth:.045},[0,1.12,2.075],materials.metal);
-  addBox("bull-bar-top",{width:2.18,height:.09,depth:.12},[0,1.35,2.2],materials.metal);
-  addBox("bull-bar-left",{width:.09,height:.62,depth:.12},[-1.02,1.08,2.2],materials.metal);
-  addBox("bull-bar-right",{width:.09,height:.62,depth:.12},[1.02,1.08,2.2],materials.metal);
-  addBox("winch-housing",{width:.48,height:.25,depth:.2},[0,.91,2.29],materials.metal);
-  const lampMat=new PBRMaterial("warm-led-lamps",scene);
-  lampMat.albedoColor=new Color3(.95,.82,.55);lampMat.emissiveColor=new Color3(.75,.52,.22);
-  addBox("headlamp-left",{width:.32,height:.2,depth:.06},[-.77,1.38,2.08],lampMat);
-  addBox("headlamp-right",{width:.32,height:.2,depth:.06},[.77,1.38,2.08],lampMat);
-  addBox("roof-rack-base",{width:1.92,height:.08,depth:2.12},[0,2.42,-.25],materials.metal);
-  addBox("roof-rack-front",{width:1.92,height:.13,depth:.08},[0,2.52,.78],materials.metal);
-  addBox("roof-rack-back",{width:1.92,height:.13,depth:.08},[0,2.52,-1.28],materials.metal);
-  addBox("roof-light-bar",{width:1.35,height:.12,depth:.13},[0,2.58,.15],lampMat);
-  addBox("snorkel",{width:.12,height:1.2,depth:.12},[-.91,1.95,1.25],materials.metal);
-  addBox("side-step-left",{width:.18,height:.12,depth:2.2},[-1.14,.69,-.05],materials.metal);
-  addBox("side-step-right",{width:.18,height:.12,depth:2.2},[1.14,.69,-.05],materials.metal);
-  addBox("mirror-left",{width:.16,height:.13,depth:.28},[-1.04,1.83,.76],materials.metal);
-  addBox("mirror-right",{width:.16,height:.13,depth:.28},[1.04,1.83,.76],materials.metal);
-  addBox("hood-panel",{width:1.68,height:.1,depth:1.05},[0,1.43,1.48],materials.vehiclePaint);
-  addBox("hood-center-ridge",{width:.09,height:.07,depth:.85},[0,1.51,1.5],materials.metal);
-  addBox("front-skid-plate",{width:1.45,height:.1,depth:.42},[0,.68,2.18],materials.metal);
-  for(const x of [-.42,-.14,.14,.42]) addBox("grille-vertical-slat",{width:.055,height:.3,depth:.055},[x,1.12,2.11],materials.metal);
-  for(const x of [-1.12,1.12]){
-    addBox("wheel-arch-flare",{width:.16,height:.22,depth:1.28},[x,1.02,1.34],materials.metal);
-    addBox("rear-wheel-arch-flare",{width:.16,height:.22,depth:1.28},[x,1.02,-1.35],materials.metal);
-    addBox("door-handle",{width:.24,height:.055,depth:.055},[x*.88,1.72,-.38],materials.metal);
-    addBox("rear-quarter-guard",{width:.12,height:.62,depth:.7},[x*.99,1.24,-1.12],materials.vehiclePaint);
+  const imported = await SceneLoader.ImportMeshAsync(
+    "",
+    "https://cdn.mint.gg/owned-artifacts/",
+    "389b48a06efe7dc78cf9e62227640670f8b2af129b5f9665deaa9fececb3dfc",
+    scene,
+    undefined,
+    ".glb"
+  );
+  const meshes = imported.meshes.filter(mesh => mesh.getTotalVertices && mesh.getTotalVertices() > 0);
+  if (!meshes.length) throw new Error("The rescue vehicle model could not be loaded.");
+  for (const mesh of meshes) {
+    mesh.parent = root;
+    mesh.receiveShadows = true;
+    mesh.isPickable = false;
   }
-  const hubMat=makePBR(scene,"wheel-hub-steel","#9a9d91",.32,.82);
-  for(const [x,y,z] of wheelPositions){
-    const hub=MeshBuilder.CreateCylinder("wheel-hub",{diameter:.38,height:.37,tessellation:16},scene);
-    hub.rotation.z=Math.PI/2;hub.position.set(x+(x<0?-.19:.19),y,z);hub.parent=root;hub.material=hubMat;details.push(hub);
+  root.scaling.setAll(2.45);
+  root.position.set(0, 0, 5);
+  root.computeWorldMatrix(true);
+  let minY = Infinity;
+  for (const mesh of meshes) {
+    mesh.computeWorldMatrix(true);
+    minY = Math.min(minY, mesh.getBoundingInfo().boundingBox.minimumWorld.y);
   }
-  addBox("rear-bumper",{width:2.2,height:.2,depth:.2},[0,.82,-2.12],materials.metal);
-  addBox("rear-left-tail-lamp",{width:.22,height:.42,depth:.08},[-.88,1.22,-2.1],lampMat);
-  addBox("rear-right-tail-lamp",{width:.22,height:.42,depth:.08},[.88,1.22,-2.1],lampMat);
-  addBox("rescue-equipment-case",{width:.7,height:.32,depth:.7},[.55,2.55,-.25],materials.metal);
-  addBox("roof-antenna",{width:.035,height:.8,depth:.035},[-.72,2.86,-.9],materials.metal);
-  const beaconRed=new PBRMaterial("roof-beacon-red",scene);
-  beaconRed.albedoColor=new Color3(.7,.04,.025);beaconRed.emissiveColor=new Color3(.8,.035,.015);
-  const beaconBlue=new PBRMaterial("roof-beacon-blue",scene);
-  beaconBlue.albedoColor=new Color3(.025,.12,.65);beaconBlue.emissiveColor=new Color3(.025,.08,.8);
-  for(const [x,mat] of [[-.28,beaconRed],[.28,beaconBlue]]){
-    const beacon=MeshBuilder.CreateSphere("roof-emergency-beacon",{diameter:.2},scene);
-    beacon.position.set(x,2.72,.15);beacon.parent=root;beacon.material=mat;details.push(beacon);
-  }
-  const spare=MeshBuilder.CreateCylinder("rear-spare-tyre",{diameter:.86,height:.28,tessellation:24},scene);
-  spare.rotation.z=Math.PI/2;spare.position.set(0,1.18,-2.08);spare.parent=root;spare.material=materials.rubber;details.push(spare);
-  return {root,meshes:[chassis,cabin,glass,...wheels,bumper,...details]};
+  if (Number.isFinite(minY)) root.position.y -= minY;
+  root.computeWorldMatrix(true);
+  return { root, meshes };
 }
-
 
 function createCinematicLandmarks(scene, materials, shadows) {
   const stone = makePBR(scene,"distant-mountain-stone","#56645f",.98);
@@ -466,10 +389,10 @@ async function createGame() {
   }
 
   setLoading(82, "Preparing the rescue vehicle…");
-  const vehicle = createVehicle(scene, materials);
-  vehicle.root.position.set(0, 0, 5);
-  vehicle.root.scaling.setAll(1.28);
-  camera.target = new Vector3(0, 2.0, 5);
+  setLoading(78, "Loading detailed rescue 4×4 model…");
+  const vehicle = await createVehicle(scene, materials);
+  vehicle.root.position.z = 5;
+  camera.target = new Vector3(0, 1.9, 5);
   const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
