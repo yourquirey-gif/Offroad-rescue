@@ -15,6 +15,7 @@ import {
   VertexData
 } from "@babylonjs/core";
 import "./styles.css";
+import { createVehicleController } from "./vehicle-controller.js";
 
 const canvas = document.querySelector("#game-canvas");
 const loadingBar = document.querySelector("#loading-bar");
@@ -283,6 +284,7 @@ async function createGame() {
   const vehicle = createVehicle(scene, materials);
   vehicle.root.position.set(0, 0, 8);
   camera.target = new Vector3(0, 1.1, 8);
+  const driving = createVehicleController({ vehicle, camera, scene, terrainHeight });
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
   ground.receiveShadows = true;
@@ -293,6 +295,7 @@ async function createGame() {
 
   setLoading(94, "Finalizing the scene…");
   scene.onBeforeRenderObservable.add(() => {
+    driving.update(engine.getDeltaTime() / 1000);
     camera.target.copyFromFloats(
       vehicle.root.position.x,
       vehicle.root.position.y + 1.1,
@@ -313,7 +316,7 @@ async function createGame() {
     document.querySelector(".intro-panel").classList.add("ready");
   }, 450);
 
-  return { engine, scene, camera, vehicle };
+  return { engine, scene, camera, vehicle, driving };
 }
 
 createGame().catch(showError);
