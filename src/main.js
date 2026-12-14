@@ -483,11 +483,11 @@ function createCinematicLandmarks(scene, materials, shadows) {
 
   // Waterfall cliff, falling water sheet and a reflective pool.
   const cliff=MeshBuilder.CreateBox("waterfall-cliff",{width:17,height:27,depth:6},scene);
-  cliff.position.set(12,12,-32);cliff.material=stone;
+  cliff.position.set(9,12,-32);cliff.material=stone;
   const fall=MeshBuilder.CreatePlane("waterfall-sheet",{width:5.8,height:19,sideOrientation:MeshBuilder.DOUBLESIDE},scene);
-  fall.position.set(10.8,10.1,-28.8);fall.material=water;
+  fall.position.set(7.8,10.1,-28.8);fall.material=water;
   const pool=MeshBuilder.CreateDisc("waterfall-pool",{radius:7,tessellation:48},scene);
-  pool.rotation.x=Math.PI/2;pool.position.set(10.6,0.12,-22.5);pool.scaling.x=1.7;pool.material=water;
+  pool.rotation.x=Math.PI/2;pool.position.set(8.2,0.12,-22.5);pool.scaling.x=1.7;pool.material=water;
 
   // Layered cliff outcrops break up the flat cliff silhouette and frame the falls.
   const cliffRock=makePBR(scene,"waterfall-cliff-outcrop","#46534d",.96);
@@ -508,7 +508,7 @@ function createCinematicLandmarks(scene, materials, shadows) {
     foam.rotation.x=Math.PI/2;foam.position.set(x,.19,z);foam.scaling.x=1.65;foam.material=poolFoam;
   }
   const wetShelf=MeshBuilder.CreateBox("waterfall-wet-rock-shelf",{width:9,height:.38,depth:2.2},scene);
-  wetShelf.position.set(10.6,.42,-27.2);wetShelf.rotation.x=-.08;wetShelf.material=cliffLedge;
+  wetShelf.position.set(8.2,.42,-27.2);wetShelf.rotation.x=-.08;wetShelf.material=cliffLedge;
 
   // Timber rescue lookout tower on the right side of the valley.
   const towerX=17,towerZ=-25;
@@ -558,7 +558,7 @@ function createCinematicLandmarks(scene, materials, shadows) {
   }
   const tailRotor=MeshBuilder.CreateBox("helicopter-tail-rotor",{width:.12,height:2.2,depth:.12},scene);
   tailRotor.position.set(.28,.2,-5.05);tailRotor.parent=heli;tailRotor.material=towerDark;
-  heli.position.set(-7,15,-17);heli.rotation.y=-.35;
+  heli.position.set(1.5,16,-20);heli.rotation.y=-.35;
   return {heli,rotor,tailRotor,beacon,waterfall:fall,pool};
 }
 
@@ -629,7 +629,7 @@ async function createGame() {
     foliage: makePBR(scene, "pine-needles", "#263f31", 1),
     foliageLight: makePBR(scene, "pine-needles-sunlit", "#35513b", 1),
     rock: makePBR(scene, "granite-rock", "#666b66", 0.92),
-    vehiclePaint: makePBR(scene, "rescue-vehicle-paint", "#b85c32", 0.34, 0.38),
+    vehiclePaint: makePBR(scene, "rescue-vehicle-paint", "#e36b24", 0.3, 0.32),
     rubber: makePBR(scene, "tire-rubber", "#171a18", 0.96),
     metal: makePBR(scene, "brushed-metal", "#555d5b", 0.38, 0.78),
     glass: makePBR(scene, "dark-window-glass", "#263b3b", 0.16, 0.22)
@@ -733,8 +733,8 @@ async function createGame() {
     const t=performance.now()/1000;
     cinematic.rotor.rotation.y=t*18;
     cinematic.tailRotor.rotation.z=t*24;
-    cinematic.heli.position.x=-7+Math.sin(t*.16)*1.7;
-    cinematic.heli.position.y=15+Math.sin(t*.7)*.28;
+    cinematic.heli.position.x=1.5+Math.sin(t*.16)*1.15;
+    cinematic.heli.position.y=16+Math.sin(t*.7)*.24;
     cinematic.heli.rotation.z=Math.sin(t*.16)*.025;
     cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
     cinematic.waterfall.position.y=9.6+Math.sin(t*2.4)*.035;
