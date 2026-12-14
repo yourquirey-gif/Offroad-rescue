@@ -15,6 +15,7 @@ import {
   ShadowGenerator,
   VertexBuffer,
   VertexData,
+  Texture,
   SceneLoader
 } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
@@ -47,35 +48,71 @@ function makePBR(scene, name, color, roughness = 0.9, metallic = 0) {
   return material;
 }
 
+function createTerrainTexture(scene) {
+  const texture = new DynamicTexture("pinewood-ground-albedo", { width: 512, height: 512 }, scene, false);
+  const ctx = texture.getContext();
+  const image = ctx.createImageData(512, 512);
+  let seed = 9137;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const i = (y * 512 + x) * 4;
+      const broad = Math.sin(x * .035) * 5 + Math.cos(y * .027) * 7;
+      const grain = (random() - .5) * 36;
+      const fleck = random() > .985 ? 18 : 0;
+      image.data[i] = Math.max(0, Math.min(255, 79 + broad + grain + fleck));
+      image.data[i + 1] = Math.max(0, Math.min(255, 76 + broad * .8 + grain + fleck));
+      image.data[i + 2] = Math.max(0, Math.min(255, 58 + broad * .55 + grain * .72));
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  texture.update(false);
+  texture.wrapU = Texture.WRAP_ADDRESSMODE;
+  texture.wrapV = Texture.WRAP_ADDRESSMODE;
+  texture.uScale = 16;
+  texture.vScale = 16;
+  return texture;
+}
+
 function terrainHeight(x, z) {
-  const shoulder = Math.max(0, Math.abs(x) - 5) * 0.12;
-  const ridgeA = Math.sin(x * 0.11 + z * 0.035) * 2.3;
-  const ridgeB = Math.cos(z * 0.09 - x * 0.04) * 1.8;
+  const shoulder = Math.pow(Math.max(0, Math.abs(x) - 7), 1.22) * 0.22;
+  const ridgeA = Math.sin(x * 0.11 + z * 0.035) * 3.1;
+  const ridgeB = Math.cos(z * 0.09 - x * 0.04) * 2.4;
   const rise = Math.min(1, Math.max(0, (Math.abs(x) - 4) / 12));
   return (ridgeA + ridgeB + shoulder) * rise;
 }
 
 function createTree(scene, x, z, scale = 1, materials, baseY = 0) {
-  const trunk = MeshBuilder.CreateCylinder("tree-trunk", {
-    height: 2.8 * scale,
-    diameterTop: 0.22 * scale,
-    diameterBottom: 0.42 * scale,
-    tessellation: 7
+  const parts = [];
+  const trunk = MeshBuilder.CreateCylinder("pine-trunk", {
+    height: 3.2 * scale, diameterTop: .18 * scale, diameterBottom: .46 * scale, tessellation: 10
   }, scene);
-  trunk.position.set(x, baseY + 1.4 * scale, z);
+  trunk.position.set(x, baseY + 1.6 * scale, z);
   trunk.material = materials.bark;
   trunk.receiveShadows = true;
+  parts.push(trunk);
 
-  const crown = MeshBuilder.CreateCylinder("pine-crown", {
-    height: 4.1 * scale,
-    diameterTop: 0,
-    diameterBottom: 2.7 * scale,
-    tessellation: 8
-  }, scene);
-  crown.position.set(x, baseY + 4.1 * scale, z);
-  crown.material = materials.foliage;
-  crown.receiveShadows = true;
-  return [trunk, crown];
+  // Layered, irregular boughs create a fuller conifer silhouette.
+  for (let tier = 0; tier < 4; tier++) {
+    const height = (3.2 + tier * .78) * scale;
+    const width = (2.85 - tier * .43) * scale;
+    const crown = MeshBuilder.CreateCylinder("pine-bough-tier", {
+      height: (2.8 - tier * .25) * scale,
+      diameterTop: .08 * scale,
+      diameterBottom: width,
+      tessellation: 12
+    }, scene);
+    crown.position.set(x + Math.sin(tier * 2.1 + x) * .12 * scale, baseY + height, z + Math.cos(tier * 1.7 + z) * .12 * scale);
+    crown.rotation.y = tier * .8 + x * .13;
+    crown.material = tier % 2 ? materials.foliageLight : materials.foliage;
+    crown.receiveShadows = true;
+    parts.push(crown);
+  }
+  return parts;
 }
 
 function createRock(scene, x, y, z, scale, material) {
@@ -315,6 +352,7 @@ async function createGame() {
     road: makePBR(scene, "packed-dirt-road", "#78664a", 0.98),
     bark: makePBR(scene, "tree-bark", "#46372b", 1),
     foliage: makePBR(scene, "pine-needles", "#263f31", 1),
+    foliageLight: makePBR(scene, "pine-needles-sunlit", "#35513b", 1),
     rock: makePBR(scene, "granite-rock", "#666b66", 0.92),
     vehiclePaint: makePBR(scene, "rescue-vehicle-paint", "#b85c32", 0.34, 0.38),
     rubber: makePBR(scene, "tire-rubber", "#171a18", 0.96),
@@ -338,6 +376,8 @@ async function createGame() {
   ground.updateVerticesData(VertexBuffer.PositionKind, terrainPositions);
   ground.updateVerticesData(VertexBuffer.NormalKind, terrainNormals);
   ground.refreshBoundingInfo();
+  materials.ground.albedoTexture = createTerrainTexture(scene);
+  materials.ground.roughness = 1;
   ground.material = materials.ground;
   ground.receiveShadows = true;
 
@@ -375,14 +415,15 @@ async function createGame() {
     [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8]
   ];
   for (const [x, z, scale] of treePositions) {
-    const [trunk, crown] = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
-    shadows.addShadowCaster(trunk);
-    shadows.addShadowCaster(crown);
+    const treeParts = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
+    for (const part of treeParts) shadows.addShadowCaster(part);
   }
 
   for (const [x, y, z, size] of [
     [-7, 0.55, -15, 1.6], [8, 0.6, -28, 1.8], [-10, 0.45, 17, 1.2],
-    [11, 0.5, 24, 1.4], [-23, 0.7, -8, 2], [24, 0.65, 18, 1.9]
+    [11, 0.5, 24, 1.4], [-23, 0.7, -8, 2], [24, 0.65, 18, 1.9],
+    [-16,0.65,-35,2.4],[17,0.8,-39,2.7],[-30,0.7,28,2.2],[31,0.9,33,2.5],
+    [-5,0.35,30,1.2],[6,0.4,-34,1.4],[-34,0.7,-28,2.1],[35,0.8,-24,2.3]
   ]) {
     const rock = createRock(scene, x, terrainHeight(x, z) + y, z, size, materials.rock);
     shadows.addShadowCaster(rock);
