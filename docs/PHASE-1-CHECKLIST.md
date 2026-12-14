@@ -1,6 +1,6 @@
 # Phase 1 — 3D Foundation Checklist
 
-**Status:** In progress  
+**Status:** In progress — code/build/deploy verified; desktop and mobile runtime tests pending  
 **Implementation branch:** main  
 **Current scope:** Browser shell, Babylon.js scene, procedural Pinewood Valley blockout and placeholder Trail Scout vehicle.
 
@@ -21,6 +21,9 @@
 - [x] Placeholder 4x4 rescue vehicle assembled from primitive meshes
 - [x] Loading status UI and initialization error panel
 - [x] GitHub Actions production-build workflow definition
+- [x] Babylon.js v8 WebGL capability check (removed unsupported `Engine.IsSupported()` call)
+- [x] Latest production build workflow completed successfully
+- [x] GitHub Pages deployment workflow completed successfully
 
 ## Not implemented yet
 
@@ -58,7 +61,7 @@
 
 ## Current verification status
 
-The repository files have been committed. The GitHub Actions workflow file has been added, but no workflow run has been observed yet. Desktop and mobile browser tests have not been performed from this development session.
+Latest Build verification run completed successfully and latest GitHub Pages deployment run completed successfully after the WebGL compatibility fix. The deployed page URL is https://yourquirey-gif.github.io/Offroad-rescue/. Automated build/deploy success does not prove the 3D scene renders correctly on the user's device. Desktop and mobile browser runtime tests still need to be performed.
 
 **Do not mark Phase 1 complete until the acceptance tests above are actually performed.**
 
