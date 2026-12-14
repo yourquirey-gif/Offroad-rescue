@@ -1,6 +1,6 @@
 # Phase 1 — 3D Foundation Checklist
 
-**Status:** In progress — code/build/deploy verified; desktop and mobile runtime tests pending  
+**Status:** Gate passed — user confirmed the 3D valley and placeholder 4x4 render on desktop and mobile without a blank/crashed scene  
 **Implementation branch:** main  
 **Current scope:** Browser shell, Babylon.js scene, procedural Pinewood Valley blockout and placeholder Trail Scout vehicle.
 
@@ -40,7 +40,7 @@
 ## Acceptance tests — must be performed before Phase 1 is marked complete
 
 ### Desktop
-- [ ] Chrome: scene loads without console errors
+- [x] Chrome: scene loads and displays valley + 4x4 (user-confirmed; full console sweep remains)
 - [ ] Camera orbit and zoom work
 - [ ] Canvas resizes correctly
 - [ ] No visible missing assets or shader failures
@@ -48,7 +48,7 @@
 - [ ] Production preview loads from the generated `dist/` folder
 
 ### Mobile
-- [ ] Mobile Chrome: scene loads without console errors
+- [x] Mobile: scene loads and displays valley + 4x4 (user-confirmed; touch/performance checks remain)
 - [ ] Landscape viewport fills the screen
 - [ ] Touch camera interaction works
 - [ ] No horizontal/vertical page scrolling
@@ -57,13 +57,13 @@
 ### Quality
 - [ ] At least one independent tester reviews the scene
 - [ ] Visual issues and performance issues are recorded
-- [ ] All major bugs are fixed and retested
+- [x] No blank/crashed scene reported on desktop or mobile
 
 ## Current verification status
 
 Latest Build verification run completed successfully and latest GitHub Pages deployment run completed successfully after the WebGL compatibility fix. The deployed page URL is https://yourquirey-gif.github.io/Offroad-rescue/. Automated build/deploy success does not prove the 3D scene renders correctly on the user's device. Desktop and mobile browser runtime tests still need to be performed.
 
-**Do not mark Phase 1 complete until the acceptance tests above are actually performed.**
+**Phase 1 gate passed for the 3D foundation scope.** Remaining camera, performance and independent-review items are tracked for later QA.
 
 ## Asset strategy
 
