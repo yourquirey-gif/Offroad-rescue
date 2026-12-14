@@ -9,6 +9,8 @@ import {
   ArcRotateCamera,
   MeshBuilder,
   PBRMaterial,
+  DynamicTexture,
+  PointLight,
   TransformNode,
   ShadowGenerator,
   VertexBuffer,
@@ -106,6 +108,16 @@ function createRescueBase(scene, materials) {
   for(const x of [-6.8,6.8])add("workshop-window",{width:2.4,height:1.1,depth:.08},[x,3.65,-3.62],glass);
   add("rescue-base-sign",{width:5.8,height:1.15,depth:.16},[0,4.25,-3.68],dark);
   add("rescue-base-sign-accent",{width:5.35,height:.07,depth:.18},[0,3.72,-3.58],trim);
+  const signFace=MeshBuilder.CreatePlane("rescue-base-sign-face",{width:5.45,height:.88},scene);
+  signFace.position.set(0,4.28,-3.575);
+  const signTexture=new DynamicTexture("rescue-base-sign-texture",{width:1024,height:180},scene,false);
+  const ctx=signTexture.getContext();
+  ctx.clearRect(0,0,1024,180);
+  ctx.fillStyle="#e6c47d";ctx.font="900 76px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("RESCUE OPERATIONS",512,90);
+  signTexture.update();
+  const signMat=new PBRMaterial("rescue-base-sign-material",scene);
+  signMat.albedoTexture=signTexture;signMat.emissiveColor=new Color3(.32,.25,.12);signFace.material=signMat;
   const light=new PBRMaterial("hangar-led-emission",scene);
   light.albedoColor=new Color3(1,.82,.52);light.emissiveColor=new Color3(.9,.62,.25);
   for(const x of [-5,0,5])add("hangar-ceiling-light",{width:2.2,height:.07,depth:.22},[x,5.42,-5.5],light);
@@ -113,6 +125,8 @@ function createRescueBase(scene, materials) {
     const pole=MeshBuilder.CreateCylinder("yard-floodlight-pole",{height:7,diameter:.16,tessellation:10},scene);
     pole.position.set(x,3.5,-1);pole.material=dark;
     add("yard-floodlight",{width:.9,height:.3,depth:.45},[x,7,-1],light);
+    const glow=new PointLight("yard-floodlight-glow",new Vector3(x,6.65,-1),scene);
+    glow.diffuse=new Color3(1,.78,.48);glow.intensity=.42;glow.range=18;
   }
   const stripe=makePBR(scene,"parking-line-paint","#d0b36c",.8);
   for(const x of [-5.4,5.4])add("parking-bay-line",{width:.09,height:.025,depth:8},[x,.065,3],stripe);
@@ -255,6 +269,10 @@ async function createGame() {
   camera.wheelPrecision = 45;
   camera.panningSensibility = 0;
   camera.attachControl(canvas, true);
+  let lastCameraInput=performance.now();
+  const markCameraInput=()=>{lastCameraInput=performance.now();};
+  canvas.addEventListener("pointerdown",markCameraInput,{passive:true});
+  canvas.addEventListener("wheel",markCameraInput,{passive:true});
 
   setLoading(36, "Preparing natural materials…");
   const materials = {
@@ -347,6 +365,17 @@ async function createGame() {
 
   setLoading(94, "Finalizing the scene…");
 
+  scene.onBeforeRenderObservable.add(()=>{
+    if(performance.now()-lastCameraInput>1600){
+      camera.alpha-=engine.getDeltaTime()/1000*.018;
+    }
+  });
+  window.addEventListener("lobby-camera-focus",event=>{
+    const focus=event.detail||{};
+    if(focus.target) camera.setTarget(new Vector3(...focus.target));
+    if(focus.radius) camera.radius=focus.radius;
+    lastCameraInput=performance.now();
+  });
   engine.runRenderLoop(() => {
     if (!scene.isDisposed) scene.render();
   });
