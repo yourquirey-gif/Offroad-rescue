@@ -342,6 +342,60 @@ function createVehicle(scene, materials) {
   }
   const spare=MeshBuilder.CreateCylinder("rear-spare-tyre",{diameter:.86,height:.28,tessellation:24},scene);
   spare.rotation.z=Math.PI/2;spare.position.set(0,1.18,-2.08);spare.parent=root;spare.material=materials.rubber;details.push(spare);
+
+  // Step 1 visual pass: layered wheel hardware, fender tubing and practical rescue fittings.
+  const rimMat=makePBR(scene,"alloy-wheel-rim","#858d87",.3,.86);
+  const rimDark=makePBR(scene,"wheel-recess-dark","#252b28",.55,.55);
+  for(const [x,y,z] of wheelPositions){
+    const side=x<0?-1:1;
+    const rim=MeshBuilder.CreateCylinder("alloy-wheel-face",{diameter:.59,height:.39,tessellation:24},scene);
+    rim.rotation.z=Math.PI/2;rim.position.set(x+side*.205,y,z);rim.parent=root;rim.material=rimDark;details.push(rim);
+    const center=MeshBuilder.CreateCylinder("alloy-wheel-center-cap",{diameter:.27,height:.405,tessellation:20},scene);
+    center.rotation.z=Math.PI/2;center.position.set(x+side*.214,y,z);center.parent=root;center.material=rimMat;details.push(center);
+    for(let bolt=0;bolt<5;bolt++){
+      const a=bolt*Math.PI*2/5;
+      const nut=MeshBuilder.CreateCylinder("wheel-lug-nut",{diameter:.065,height:.42,tessellation:8},scene);
+      nut.rotation.z=Math.PI/2;
+      nut.position.set(x+side*.22,y+Math.cos(a)*.19,z+Math.sin(a)*.19);
+      nut.parent=root;nut.material=materials.metal;details.push(nut);
+    }
+    const arch=[];
+    for(let step=0;step<=18;step++){
+      const a=Math.PI*step/18;
+      arch.push(new Vector3(x+side*.105,y+Math.cos(a)*.59,z+Math.sin(a)*.59));
+    }
+    const fender=MeshBuilder.CreateTube("raised-wheel-arch-trim",{path:arch,radius:.045,tessellation:8},scene);
+    fender.parent=root;fender.material=rimMat;details.push(fender);
+  }
+
+  // Windshield frame, wipers, recovery cable and rear utility fittings.
+  for(const x of [-.79,.79]){
+    addBox("windshield-pillar",{width:.075,height:.83,depth:.11},[x,1.94,.73],materials.metal);
+    addBox("windshield-wiper",{width:.62,height:.035,depth:.045},[x*.48,1.53,1.78],materials.metal);
+    addBox("door-hinge-upper",{width:.07,height:.16,depth:.07},[x*1.13,1.62,.32],rimMat);
+    addBox("door-hinge-lower",{width:.07,height:.16,depth:.07},[x*1.13,1.08,.32],rimMat);
+  }
+  addBox("front-winch-fairlead",{width:.62,height:.13,depth:.08},[0,.91,2.43],rimMat);
+  const winchCable=MeshBuilder.CreateTube("front-winch-cable",{path:[new Vector3(0,.91,2.45),new Vector3(0,.78,2.72),new Vector3(0,.58,2.9)],radius:.025,tessellation:6},scene);
+  winchCable.parent=root;winchCable.material=rimDark;details.push(winchCable);
+  addBox("front-recovery-hook",{width:.18,height:.1,depth:.22},[0,.52,2.88],materials.metal);
+  addBox("rear-tow-hitch",{width:.32,height:.16,depth:.48},[0,.67,-2.28],materials.metal);
+  addBox("rear-tow-ball",{width:.16,height:.16,depth:.16},[0,.59,-2.53],rimMat);
+  addBox("fuel-filler-cap",{width:.12,height:.12,depth:.035},[1.105,1.48,-.94],rimMat);
+  addBox("roof-rack-side-left",{width:.08,height:.14,depth:1.95},[-.91,2.53,-.25],materials.metal);
+  addBox("roof-rack-side-right",{width:.08,height:.14,depth:1.95],[.91,2.53,-.25],materials.metal);
+
+  const rescueLabelTexture=new DynamicTexture("vehicle-rescue-side-label",{width:512,height:128},scene,false);
+  const labelContext=rescueLabelTexture.getContext();
+  labelContext.clearRect(0,0,512,128);
+  labelContext.fillStyle="#f3e7c9";labelContext.font="900 66px Arial";labelContext.textAlign="center";labelContext.textBaseline="middle";
+  labelContext.fillText("RESCUE 04",256,66);rescueLabelTexture.update();
+  const labelMat=new PBRMaterial("vehicle-rescue-side-label-material",scene);
+  labelMat.albedoTexture=rescueLabelTexture;labelMat.emissiveColor=new Color3(.16,.14,.1);labelMat.backFaceCulling=false;
+  for(const side of [-1,1]){
+    const label=MeshBuilder.CreatePlane("rescue-vehicle-door-marking",{width:1.08,height:.27,sideOrientation:MeshBuilder.DOUBLESIDE},scene);
+    label.position.set(side*1.115,1.34,-.34);label.rotation.y=side*Math.PI/2;label.parent=root;label.material=labelMat;details.push(label);
+  }
   return {root,meshes:[chassis,cabin,glass,...wheels,bumper,...details]};
 }
 
@@ -376,6 +430,27 @@ function createCinematicLandmarks(scene, materials, shadows) {
   fall.position.set(23.2,9.6,-40.25);fall.material=water;
   const pool=MeshBuilder.CreateDisc("waterfall-pool",{radius:7,tessellation:48},scene);
   pool.rotation.x=Math.PI/2;pool.position.set(23,0.12,-34);pool.scaling.x=1.7;pool.material=water;
+
+  // Layered cliff outcrops break up the flat cliff silhouette and frame the falls.
+  const cliffRock=makePBR(scene,"waterfall-cliff-outcrop","#46534d",.96);
+  const cliffLedge=makePBR(scene,"waterfall-wet-rock","#354640",.72);
+  for(const [x,y,z,size] of [
+    [17.2,2.2,-41,4.1],[19.1,7.5,-44,3.3],[28.8,3.1,-42,4.5],
+    [30.4,8.8,-45,3.6],[18.2,14.5,-44,3.8],[29.2,16.2,-43,3.4],
+    [21.2,1.1,-36,2.2],[26.4,1.35,-36.8,2.5]
+  ]){
+    const outcrop=MeshBuilder.CreatePolyhedron("waterfall-cliff-outcrop",{type:1,size},scene);
+    outcrop.position.set(x,y,z);outcrop.scaling.set(1.25,.9,.72);outcrop.rotation.set(.12*x,.17*z,.08*y);
+    outcrop.material=cliffRock;outcrop.receiveShadows=true;
+  }
+  const poolFoam=makePBR(scene,"waterfall-pool-foam","#a9c4bd",.3);
+  poolFoam.alpha=.42;poolFoam.emissiveColor=new Color3(.08,.12,.1);
+  for(const [x,z,r] of [[20.5,-33,1.7],[24.2,-32.4,2.2],[27,-34.5,1.45],[22.8,-37,1.25]]){
+    const foam=MeshBuilder.CreateDisc("waterfall-pool-foam",{radius:r,tessellation:28},scene);
+    foam.rotation.x=Math.PI/2;foam.position.set(x,.19,z);foam.scaling.x=1.65;foam.material=poolFoam;
+  }
+  const wetShelf=MeshBuilder.CreateBox("waterfall-wet-rock-shelf",{width:9,height:.38,depth:2.2},scene);
+  wetShelf.position.set(23,.42,-38.2);wetShelf.rotation.x=-.08;wetShelf.material=cliffLedge;
 
   // Timber rescue lookout tower on the right side of the valley.
   const towerX=22,towerZ=-35;
@@ -555,7 +630,10 @@ async function createGame() {
     [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8],
     [-39,-18,2.1],[-42,2,2.2],[-39,28,2.0],[-27,55,1.8],[-12,58,1.6],
     [39,-18,2.1],[42,3,2.25],[39,28,2.0],[27,55,1.8],[12,58,1.6],
-    [-6,-58,1.5],[6,-60,1.55],[-22,-61,1.8],[22,-62,1.85]
+    [-6,-58,1.5],[6,-60,1.55],[-22,-61,1.8],[22,-62,1.85],
+    [-48,-46,2.0],[-44,-31,1.8],[-47,-4,2.1],[-46,24,1.9],
+    [48,-44,2.0],[45,-28,1.85],[47,0,2.1],[46,26,1.95],
+    [-35,-68,1.65],[-12,-70,1.7],[13,-72,1.75],[36,-67,1.7]
   ];
   for (const [x, z, scale] of treePositions) {
     const treeParts = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
