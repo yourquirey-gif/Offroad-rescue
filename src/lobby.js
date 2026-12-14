@@ -18,6 +18,13 @@ function showScreen(name) {
   content.innerHTML = screen.html;
   navButtons.forEach(button => button.classList.toggle("active", button.dataset.screen === name));
   lobby.dataset.currentScreen = name;
+  const focusByScreen = {
+    home: {target:[0,1.2,4], radius:19},
+    garage: {target:[0,1.25,8], radius:11},
+    missions: {target:[0,1.5,-10], radius:23},
+    settings: {target:[0,1.2,4], radius:19}
+  };
+  window.dispatchEvent(new CustomEvent('lobby-camera-focus', {detail:focusByScreen[name] || focusByScreen.home}));
 }
 function openLobby() {
   intro.classList.add("is-hidden");
@@ -25,8 +32,14 @@ function openLobby() {
   showScreen("home");
 }
 navButtons.forEach(button => button.addEventListener("click", () => showScreen(button.dataset.screen)));
-content.addEventListener("click", event => {
-  if (event.target.closest('[data-action="start"]')) showScreen("missions");
+content.addEventListener('click', event => {
+  if (event.target.closest('[data-action="start"]')) { showScreen('missions'); return; }
+  const card = event.target.closest('.vehicle-card');
+  if (card && !card.classList.contains('locked')) {
+    content.querySelectorAll('.vehicle-card').forEach(item => item.classList.remove('selected'));
+    card.classList.add('selected');
+    window.dispatchEvent(new CustomEvent('lobby-camera-focus', {detail:{target:[0,1.25,8],radius:10}}));
+  }
 });
 document.querySelector("#quit-game").addEventListener("click", () => {
   title.textContent = "OPERATION STANDBY";
