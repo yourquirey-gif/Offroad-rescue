@@ -2,39 +2,52 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#101915" />
     <meta name="description" content="OFFROAD RESCUE — a realistic off-road driving and rescue simulator." />
     <title>OFFROAD RESCUE</title>
   </head>
   <body>
     <main id="game-shell">
-      <canvas id="game-canvas" aria-label="OFFROAD RESCUE 3D game scene"></canvas>
-      <div class="vignette" aria-hidden="true"></div>
+      <canvas id="game-canvas" aria-label="OFFROAD RESCUE cinematic 3D environment"></canvas>
+      <div class="cinematic-shade" aria-hidden="true"></div>
       <header class="topbar">
         <a class="brand" href="./" aria-label="OFFROAD RESCUE home">
           <span class="brand-mark">OR</span>
           <span class="brand-copy"><strong>OFFROAD</strong><small>RESCUE OPERATIONS</small></span>
         </a>
-        <div class="phase-pill"><span class="status-dot"></span> PHASE 02 · VEHICLE CONTROL</div>
+        <div class="phase-pill"><span class="status-dot"></span> FIELD OPERATIONS · PINEWOOD VALLEY</div>
       </header>
+
       <section class="intro-panel" aria-live="polite">
         <p class="eyebrow">THE ROAD ENDS. THE RESCUE DOESN'T.</p>
         <h1>OFFROAD <em>RESCUE</em></h1>
-        <p class="intro-copy">A new rescue operation is taking shape.</p>
+        <p class="intro-copy">Preparing your field operations base…</p>
         <div class="loading-track"><span id="loading-bar"></span></div>
-        <p id="loading-label" class="loading-label">Preparing the environment…</p>
+        <p id="loading-label" class="loading-label">Loading 3D environment…</p>
       </section>
-      <section class="driving-hud" aria-live="polite"><div class="speed-readout"><strong id="speed-value">0</strong><span>KM/H</span></div><div class="gear-readout" id="gear-value">N</div><div class="drive-help">WASD / ARROWS TO DRIVE · SPACE TO BRAKE</div></section>
-      <div class="mobile-controls" aria-label="Touch driving controls"><button class="drive-button" data-drive="left" aria-label="Steer left">◀</button><button class="drive-button" data-drive="right" aria-label="Steer right">▶</button><button class="drive-button brake-button" data-drive="brake">BRAKE</button><button class="drive-button throttle-button" data-drive="throttle">GAS</button></div>
-      <footer class="bottom-bar">
-        <span class="build-label">PRE-ALPHA BUILD <b>0.1.0</b></span>
-        <span class="scene-label">PINEWOOD VALLEY · TEST SCENE</span>
-      </footer>
-      <div id="error-panel" class="error-panel" hidden>
-        <strong>Unable to start the 3D scene</strong>
-        <span id="error-message">Please try a browser with WebGL 2 support.</span>
-      </div>
+
+      <section id="lobby" aria-label="Main game lobby">
+        <aside class="lobby-nav">
+          <div class="nav-caption">MAIN MENU</div>
+          <button class="nav-item active" data-screen="home"><span>01</span> OVERVIEW</button>
+          <button class="nav-item" data-screen="garage"><span>02</span> VEHICLE GARAGE</button>
+          <button class="nav-item" data-screen="missions"><span>03</span> MISSION SELECT</button>
+          <button class="nav-item" data-screen="settings"><span>04</span> SETTINGS</button>
+          <div class="nav-spacer"></div>
+          <button class="nav-item quit-item" id="quit-game"><span>↗</span> QUIT GAME</button>
+        </aside>
+        <section class="lobby-content">
+          <div class="content-topline"><span class="live-tag"><i></i> BASE ONLINE</span><span class="version-tag">PRE-ALPHA · 0.2.0</span></div>
+          <div class="panel-heading"><p class="eyebrow">OFFROAD RESCUE DIVISION</p><h2 id="panel-title">YOUR NEXT RESCUE STARTS HERE</h2></div>
+          <div id="panel-content" class="panel-content"></div>
+          <div class="panel-footer"><span>REGION 01 / PINEWOOD VALLEY</span><span>© OFFROAD RESCUE</span></div>
+        </section>
+        <div class="lobby-bottom"><span>● SYSTEMS NOMINAL</span><span>WEATHER: CLEAR · VISIBILITY: GOOD</span></div>
+      </section>
+
+      <footer class="bottom-bar"><span class="build-label">PRE-ALPHA BUILD <b>0.2.0</b></span><span class="scene-label">PINEWOOD VALLEY · FIELD BASE</span></footer>
+      <div id="error-panel" class="error-panel" hidden><strong>Unable to start the 3D scene</strong><span id="error-message">Please try a browser with WebGL support.</span></div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
