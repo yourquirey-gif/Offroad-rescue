@@ -215,7 +215,90 @@ function createVehicle(scene, materials) {
   return {root,meshes:[chassis,cabin,glass,...wheels,bumper,...details]};
 }
 
-async function createGame() {
+
+function createCinematicLandmarks(scene, materials, shadows) {
+  const stone = makePBR(scene,"distant-mountain-stone","#56645f",.98);
+  const snow = makePBR(scene,"mountain-snow","#d9ded8",.82);
+  const towerMetal = makePBR(scene,"watchtower-weathered-wood","#493b2b",.9);
+  const towerDark = makePBR(scene,"tower-dark-metal","#242c29",.48,.5);
+  const rescueRed = makePBR(scene,"helicopter-rescue-red","#b83d2e",.36,.3);
+  const helicopterGlass = makePBR(scene,"helicopter-glass","#19383c",.16,.35);
+  const water = new PBRMaterial("waterfall-water",scene);
+  water.albedoColor=new Color3(.24,.58,.68);
+  water.emissiveColor=new Color3(.035,.12,.16);
+  water.roughness=.22;
+  water.alpha=.82;
+  water.backFaceCulling=false;
+
+  // Layered mountain silhouettes create a deep valley horizon.
+  const peaks=[[-42,-62,20,35],[-23,-70,25,43],[2,-78,27,48],[29,-67,23,39],[48,-52,18,31]];
+  for(const [x,z,r,h] of peaks){
+    const mountain=MeshBuilder.CreateCylinder("distant-mountain",{height:h,diameterTop:0,diameterBottom:r*2,tessellation:5},scene);
+    mountain.position.set(x,h/2-1,z);mountain.rotation.y=x*.013;mountain.material=stone;
+    const cap=MeshBuilder.CreateCylinder("snow-capped-peak",{height:h*.26,diameterTop:0,diameterBottom:r*.72,tessellation:5},scene);
+    cap.position.set(x,h*.87-1,z);cap.rotation.y=mountain.rotation.y;cap.material=snow;
+  }
+
+  // Waterfall cliff, falling water sheet and a reflective pool.
+  const cliff=MeshBuilder.CreateBox("waterfall-cliff",{width:15,height:25,depth:5},scene);
+  cliff.position.set(25,11,-43);cliff.material=stone;
+  const fall=MeshBuilder.CreatePlane("waterfall-sheet",{width:5.8,height:19,sideOrientation:MeshBuilder.DOUBLESIDE},scene);
+  fall.position.set(23.2,9.6,-40.25);fall.material=water;
+  const pool=MeshBuilder.CreateDisc("waterfall-pool",{radius:7,tessellation:48},scene);
+  pool.rotation.x=Math.PI/2;pool.position.set(23,0.12,-34);pool.scaling.x=1.7;pool.material=water;
+
+  // Timber rescue lookout tower on the right side of the valley.
+  const towerX=15.5,towerZ=3.5;
+  const addBox=(name,size,pos,mat)=>{
+    const m=MeshBuilder.CreateBox(name,size,scene);m.position.set(...pos);m.material=mat;return m;
+  };
+  for(const x of [towerX-2.2,towerX+2.2]) for(const z of [towerZ-2,towerZ+2]){
+    const leg=MeshBuilder.CreateBox("lookout-tower-leg",{width:.34,height:10,depth:.34},scene);
+    leg.position.set(x,5,z);leg.material=towerMetal;
+  }
+  for(const y of [1.2,4.8,8.6]){
+    addBox("lookout-tower-crossbeam",{width:5,height:.22,depth:.22},[towerX,y,towerZ-2],towerDark);
+    addBox("lookout-tower-crossbeam",{width:5,height:.22,depth:.22},[towerX,y,towerZ+2],towerDark);
+    addBox("lookout-tower-sidebeam",{width:.22,height:.22,depth:4},[towerX-2.2,y,towerZ],towerDark);
+    addBox("lookout-tower-sidebeam",{width:.22,height:.22,depth:4},[towerX+2.2,y,towerZ],towerDark);
+  }
+  addBox("lookout-platform",{width:5.4,height:.35,depth:5},[towerX,8.8,towerZ],towerMetal);
+  addBox("lookout-cabin",{width:4.3,height:2.5,depth:3.8},[towerX,10.15,towerZ],towerMetal);
+  addBox("lookout-roof",{width:5.1,height:.3,depth:4.6},[towerX,11.55,towerZ],towerDark);
+  addBox("lookout-rescue-banner",{width:2.6,height:2.4,depth:.12},[towerX+2.8,6.9,towerZ+1.4],rescueRed);
+  const beaconMat=new PBRMaterial("tower-warning-beacon",scene);
+  beaconMat.emissiveColor=new Color3(1,.08,.025);beaconMat.albedoColor=new Color3(.8,.05,.02);
+  const beacon=MeshBuilder.CreateSphere("tower-beacon",{diameter:.42},scene);
+  beacon.position.set(towerX,12,towerZ);beacon.material=beaconMat;
+
+  // Low-poly rescue helicopter silhouette with animated main and tail rotors.
+  const heli=new TransformNode("rescue-helicopter-root",scene);
+  const body=MeshBuilder.CreateSphere("helicopter-fuselage",{diameter:1},scene);
+  body.scaling.set(1.35,.78,2.65);body.parent=heli;body.material=rescueRed;
+  const nose=MeshBuilder.CreateSphere("helicopter-nose",{diameter:1},scene);
+  nose.scaling.set(1.12,.72,1.05);nose.position.z=2.1;nose.parent=heli;nose.material=helicopterGlass;
+  const tail=MeshBuilder.CreateCylinder("helicopter-tail-boom",{height:4.1,diameter:.25,tessellation:12},scene);
+  tail.rotation.x=Math.PI/2;tail.position.z=-3.05;tail.parent=heli;tail.material=rescueRed;
+  const skidMat=towerDark;
+  for(const x of [-1.15,1.15]){
+    const skid=MeshBuilder.CreateCylinder("helicopter-skid",{height:3.8,diameter:.12,tessellation:10},scene);
+    skid.rotation.z=Math.PI/2;skid.position.set(x,-1,-.1);skid.parent=heli;skid.material=skidMat;
+    const strut=MeshBuilder.CreateCylinder("helicopter-skid-strut",{height:1.1,diameter:.1},scene);
+    strut.position.set(x*.72,-.55,.2);strut.parent=heli;strut.material=skidMat;
+  }
+  const mast=MeshBuilder.CreateCylinder("helicopter-rotor-mast",{height:1.1,diameter:.12},scene);
+  mast.position.y=1.1;mast.parent=heli;mast.material=towerDark;
+  const rotor=new TransformNode("helicopter-main-rotor",scene);rotor.parent=heli;rotor.position.y=1.65;
+  for(let i=0;i<4;i++){
+    const blade=MeshBuilder.CreateBox("helicopter-main-blade",{width:.18,height:.055,depth:7.8},scene);
+    blade.rotation.y=i*Math.PI/2;blade.parent=rotor;blade.material=towerDark;
+  }
+  const tailRotor=MeshBuilder.CreateBox("helicopter-tail-rotor",{width:.12,height:2.2,depth:.12},scene);
+  tailRotor.position.set(.28,.2,-5.05);tailRotor.parent=heli;tailRotor.material=towerDark;
+  heli.position.set(3,15,-11);heli.rotation.y=-.35;
+  return {heli,rotor,tailRotor,beacon};
+}
+\nasync function createGame() {
   setLoading(8, "Checking browser graphics…");
 
   // Babylon.js v8 does not expose Engine.IsSupported() in this build.
@@ -354,7 +437,7 @@ async function createGame() {
   setLoading(82, "Preparing the rescue vehicle…");
   const vehicle = createVehicle(scene, materials);
   vehicle.root.position.set(0, 0, 8);
-  camera.target = new Vector3(0, 1.1, 8);
+  camera.target = new Vector3(0, 1.1, 8);\n  const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
   ground.receiveShadows = true;
@@ -365,7 +448,7 @@ async function createGame() {
 
   setLoading(94, "Finalizing the scene…");
 
-  scene.onBeforeRenderObservable.add(()=>{
+  scene.onBeforeRenderObservable.add(()=>{\n    const t=performance.now()/1000;\n    cinematic.rotor.rotation.y=t*18;\n    cinematic.tailRotor.rotation.z=t*24;\n    cinematic.heli.position.x=3+Math.sin(t*.16)*1.7;\n    cinematic.heli.position.y=15+Math.sin(t*.7)*.28;\n    cinematic.heli.rotation.z=Math.sin(t*.16)*.025;\n    cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
     if(performance.now()-lastCameraInput>1600){
       camera.alpha-=engine.getDeltaTime()/1000*.018;
     }
