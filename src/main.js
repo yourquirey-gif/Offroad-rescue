@@ -113,6 +113,50 @@ function createTree(scene, x, z, scale = 1, materials, baseY = 0) {
   return parts;
 }
 
+function createWindingRoad(scene, material) {
+  const left = [], right = [];
+  const segments = 80;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const z = 34 - t * 100;
+    const x = Math.sin(t * Math.PI * 2.15) * 5.2 + Math.sin(t * 8.5) * .65;
+    const width = 4.4 + Math.sin(t * Math.PI) * .9;
+    const y = terrainHeight(x, z) + .075;
+    left.push(new Vector3(x - width, y, z));
+    right.push(new Vector3(x + width, y, z));
+  }
+  const road = MeshBuilder.CreateRibbon("winding-mountain-road", {pathArray:[left,right], sideOrientation:MeshBuilder.DOUBLESIDE, closeArray:false, closePath:false}, scene);
+  road.material = material;
+  road.receiveShadows = true;
+  return road;
+}
+
+function addRoadDetails(scene, roadMaterial, shoulderMaterial) {
+  const edgeMat = makePBR(scene,"road-edge-gravel","#887b60",.98);
+  const paths = [];
+  for (const side of [-1,1]) {
+    const points=[];
+    for(let i=0;i<=80;i++){
+      const t=i/80,z=34-t*100,x=Math.sin(t*Math.PI*2.15)*5.2+Math.sin(t*8.5)*.65+side*4.7;
+      points.push(new Vector3(x,terrainHeight(x,z)+.045,z));
+    }
+    paths.push(points);
+  }
+  for(const points of paths){
+    const edge=MeshBuilder.CreateTube("road-gravel-shoulder",{path:points,radius:.16,tessellation:5},scene);
+    edge.material=edgeMat;edge.receiveShadows=true;
+  }
+  // Small roadside stones and scrub clusters; kept outside the driving lane.
+  for(let i=0;i<72;i++){
+    const t=((i*37)%101)/100,z=30-t*95;
+    const center=Math.sin(t*Math.PI*2.15)*5.2+Math.sin(t*8.5)*.65;
+    const side=i%2?1:-1,x=center+side*(5.3+(i%5)*.55);
+    const y=terrainHeight(x,z);
+    const pebble=MeshBuilder.CreatePolyhedron("roadside-gravel",{type:i%3===0?2:1,size:.16+(i%4)*.07},scene);
+    pebble.position.set(x,y+.08,z);pebble.scaling.set(1.2,.65,.9);pebble.rotation.y=i*1.7;pebble.material=shoulderMaterial;
+  }
+}
+
 function createRock(scene, x, y, z, scale, material) {
   const rock = MeshBuilder.CreatePolyhedron("rock", { type: 1, size: scale }, scene);
   rock.position.set(x, y, z);
@@ -220,6 +264,14 @@ function createVehicle(scene, materials) {
     wheel.parent = root;
     wheel.material = materials.rubber;
     wheel.receiveShadows = true;
+    // Raised all-terrain tread blocks around each tyre for a chunky rescue-4x4 profile.
+    for(let tread=0;tread<16;tread++){
+      const angle=tread*Math.PI*2/16;
+      const lug=MeshBuilder.CreateBox("all-terrain-tyre-tread",{width:.37,height:.12,depth:.19},scene);
+      lug.position.set(x,y+Math.cos(angle)*.46,z+Math.sin(angle)*.46);
+      lug.rotation.x=angle;
+      lug.parent=root;lug.material=materials.rubber;details.push(lug);
+    }
     return wheel;
   });
 
@@ -248,6 +300,19 @@ function createVehicle(scene, materials) {
   addBox("mirror-left",{width:.16,height:.13,depth:.28},[-1.04,1.83,.76],materials.metal);
   addBox("mirror-right",{width:.16,height:.13,depth:.28},[1.04,1.83,.76],materials.metal);
   addBox("hood-panel",{width:1.68,height:.1,depth:1.05},[0,1.43,1.48],materials.vehiclePaint);
+  // Rescue livery, side glazing, door seams and utility hardware.
+  const stripeMat=makePBR(scene,"rescue-amber-livery","#e2b34f",.42,.18);
+  addBox("bonnet-rescue-stripe",{width:.22,height:.018,depth:.92},[.55,1.49,1.5],stripeMat);
+  addBox("left-side-rescue-stripe",{width:.018,height:.16,depth:2.4},[-1.095,1.28,-.05],stripeMat);
+  addBox("right-side-rescue-stripe",{width:.018,height:.16,depth:2.4},[1.095,1.28,-.05],stripeMat);
+  for(const x of [-.93,.93]){
+    addBox("front-side-window",{width:.035,height:.54,depth:.72},[x,1.94,.48],materials.glass);
+    addBox("rear-side-window",{width:.035,height:.54,depth:.7},[x,1.94,-.52],materials.glass);
+    addBox("door-seam",{width:.025,height:.72,depth:.025},[x,1.32,-.05],materials.metal);
+    addBox("recovery-hook",{width:.16,height:.1,depth:.24},[x,.58,2.22],materials.metal);
+  }
+  addBox("roof-equipment-crate",{width:.58,height:.28,depth:.62},[-.52,2.63,-.28],materials.metal);
+  addBox("roof-rescue-board",{width:.38,height:.12,depth:1.35},[.53,2.64,-.25],stripeMat);
   addBox("hood-center-ridge",{width:.09,height:.07,depth:.85},[0,1.51,1.5],materials.metal);
   addBox("front-skid-plate",{width:1.45,height:.1,depth:.42},[0,.68,2.18],materials.metal);
   for(const x of [-.42,-.14,.14,.42]) addBox("grille-vertical-slat",{width:.055,height:.3,depth:.055},[x,1.12,2.11],materials.metal);
@@ -458,14 +523,8 @@ async function createGame() {
   ground.material = materials.ground;
   ground.receiveShadows = true;
 
-  const road = MeshBuilder.CreateGround("dirt-track", {
-    width: 9,
-    height: 95,
-    subdivisions: 1
-  }, scene);
-  road.position.set(0, 0.025, -12);
-  road.material = materials.road;
-  road.receiveShadows = true;
+  const road = createWindingRoad(scene, materials.road);
+  addRoadDetails(scene, materials.road, materials.rock);
   const rescueBase = null; // Main menu is an open wilderness scene; no oversized hangar apron.
 
   const hemi = new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene);
@@ -478,9 +537,9 @@ async function createGame() {
   sun.intensity = 2.35;
   sun.diffuse = new Color3(1, 0.88, 0.69);
 
-  const shadows = new ShadowGenerator(2048, sun);
+  const shadows = new ShadowGenerator(window.innerWidth < 700 ? 1024 : 2048, sun);
   shadows.useBlurExponentialShadowMap = true;
-  shadows.blurKernel = 16;
+  shadows.blurKernel = 16;\n  shadows.usePercentageCloserFiltering = true;\n  shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
 
   setLoading(66, "Growing the forest…");
   const treePositions = [
@@ -489,7 +548,7 @@ async function createGame() {
     [-24, -29, 1.9], [24, -31, 1.75], [-28, 3, 1.8], [29, 7, 1.9],
     [-21, 34, 1.5], [22, 37, 1.6], [-7, 43, 1.45], [8, 47, 1.5],
     [-32,-12,2.0],[-34,16,1.8],[-27,47,1.7],[31,-10,1.9],[34,20,1.8],[29,48,1.65],
-    [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8]
+    [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8],\n    [-39,-18,2.1],[-42,2,2.2],[-39,28,2.0],[-27,55,1.8],[-12,58,1.6],\n    [39,-18,2.1],[42,3,2.25],[39,28,2.0],[27,55,1.8],[12,58,1.6],\n    [-6,-58,1.5],[6,-60,1.55],[-22,-61,1.8],[22,-62,1.85]
   ];
   for (const [x, z, scale] of treePositions) {
     const treeParts = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
@@ -531,7 +590,7 @@ async function createGame() {
     cinematic.heli.rotation.z=Math.sin(t*.16)*.025;
     cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
     cinematic.waterfall.position.y=9.6+Math.sin(t*2.4)*.035;
-    cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;
+    cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;\n    vehicle.root.position.y=Math.sin(t*1.15)*.018;\n    vehicle.root.rotation.y=Math.sin(t*.22)*.018;
     if(performance.now()-lastCameraInput>1600){
       camera.alpha-=engine.getDeltaTime()/1000*.018;
     }
