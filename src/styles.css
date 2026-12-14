@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  font-family: "DM Sans", system-ui, sans-serif;
+  background: #101915;
+  color: #f2f1e9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { min-width: 320px; }
+#game-shell { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden; background: #18251e; }
+#game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,14,10,.78), rgba(7,14,10,.22) 56%, rgba(7,14,10,.08)), linear-gradient(0deg, rgba(5,10,8,.55), transparent 28%, rgba(5,10,8,.28)); }
+.topbar, .bottom-bar { position: absolute; z-index: 2; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 24px 34px; pointer-events: none; }
+.topbar { top: 0; }
+.bottom-bar { bottom: 0; color: rgba(242,241,233,.65); font-size: 10px; letter-spacing: .16em; font-weight: 700; }
+.brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; pointer-events: auto; }
+.brand-mark { display: grid; place-items: center; width: 39px; height: 39px; border: 1px solid rgba(221,178,91,.7); color: #e2b65e; font: 900 16px "Barlow Condensed", sans-serif; transform: skew(-7deg); }
+.brand-copy { display: grid; gap: 2px; }
+.brand-copy strong { font: 800 17px "Barlow Condensed", sans-serif; letter-spacing: .14em; }
+.brand-copy small { color: #d3b777; font-size: 8px; letter-spacing: .23em; }
+.phase-pill { border: 1px solid rgba(255,255,255,.18); background: rgba(11,20,15,.35); backdrop-filter: blur(12px); border-radius: 99px; padding: 9px 13px; color: rgba(255,255,255,.82); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.status-dot { display: inline-block; width: 6px; height: 6px; margin: 0 7px 1px 0; border-radius: 50%; background: #d7b15e; box-shadow: 0 0 10px #d7b15e; }
+.intro-panel { position: absolute; z-index: 2; top: 50%; left: clamp(24px, 8vw, 124px); width: min(490px, calc(100% - 48px)); transform: translateY(-43%); pointer-events: none; }
+.eyebrow { margin: 0 0 14px; color: #d7b15e; font-size: 10px; font-weight: 700; letter-spacing: .25em; }
+h1 { margin: 0; font: 900 clamp(48px, 7.5vw, 94px)/.83 "Barlow Condensed", Impact, sans-serif; letter-spacing: -.035em; text-shadow: 0 5px 24px rgba(0,0,0,.24); }
+h1 em { display: block; margin-top: 9px; color: #d8b567; font-style: normal; }
+.intro-copy { margin: 23px 0 27px; max-width: 330px; color: rgba(242,241,233,.78); font-size: 13px; line-height: 1.7; }
+.loading-track { width: min(270px, 80%); height: 3px; overflow: hidden; background: rgba(255,255,255,.2); }
+.loading-track span { display: block; width: 0; height: 100%; background: #d8b567; transition: width .25s ease; }
+.loading-label { margin: 9px 0 0; color: rgba(242,241,233,.55); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+.build-label b { color: #d8b567; margin-left: 6px; }
+.error-panel { position: absolute; z-index: 5; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); padding: 15px 18px; border: 1px solid rgba(255,130,110,.55); border-radius: 10px; background: rgba(38,14,12,.94); color: #ffe7e1; display: grid; gap: 5px; font-size: 12px; }
+.error-panel[hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .topbar, .bottom-bar { padding: 17px 16px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-copy strong { font-size: 15px; }
+  .phase-pill { padding: 8px 9px; font-size: 7px; letter-spacing: .08em; }
+  .intro-panel { top: 48%; left: 22px; width: calc(100% - 44px); }
+  h1 { font-size: clamp(53px, 15vw, 78px); }
+  .intro-copy { font-size: 12px; margin: 18px 0 22px; }
+  .bottom-bar { font-size: 8px; letter-spacing: .1em; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .intro-panel { top: 53%; left: 8vw; }
+  h1 { font-size: 54px; }
+  .intro-copy { margin: 12px 0; }
+  .topbar, .bottom-bar { padding-top: 12px; padding-bottom: 12px; }
+}
