@@ -415,7 +415,7 @@ function createCinematicLandmarks(scene, materials, shadows) {
   water.backFaceCulling=false;
 
   // Layered mountain silhouettes create a deep valley horizon.
-  const peaks=[[-42,-62,20,35],[-23,-70,25,43],[2,-78,27,48],[29,-67,23,39],[48,-52,18,31]];
+  const peaks=[[-34,-54,23,39],[-19,-63,26,47],[2,-69,29,52],[25,-61,25,45],[43,-48,21,37]];
   for(const [x,z,r,h] of peaks){
     const mountain=MeshBuilder.CreateCylinder("distant-mountain",{height:h,diameterTop:0,diameterBottom:r*2,tessellation:5},scene);
     mountain.position.set(x,h/2-1,z);mountain.rotation.y=x*.013;mountain.material=stone;
@@ -423,21 +423,31 @@ function createCinematicLandmarks(scene, materials, shadows) {
     cap.position.set(x,h*.87-1,z);cap.rotation.y=mountain.rotation.y;cap.material=snow;
   }
 
+
+  // Broad, irregular rock faces add a more natural mountain-wall silhouette behind the rescue valley.
+  const ridgeMat=makePBR(scene,"near-valley-ridge-rock","#46544e",.98);
+  const ridgeFaces=[[-25,13,-35,15,24,12],[-18,17,-46,18,30,15],[29,14,-38,17,27,13],[25,18,-52,20,34,16],[-39,10,-22,14,20,11],[40,11,-20,15,22,12]];
+  for(const [x,y,z,sx,sy,sz] of ridgeFaces){
+    const ridge=MeshBuilder.CreatePolyhedron("jagged-valley-ridge",{type:2,size:1},scene);
+    ridge.position.set(x,y,z);ridge.scaling.set(sx,sy,sz);ridge.rotation.set(.08*x,.11*z,.04*x);
+    ridge.material=ridgeMat;ridge.receiveShadows=true;
+  }
+
   // Waterfall cliff, falling water sheet and a reflective pool.
-  const cliff=MeshBuilder.CreateBox("waterfall-cliff",{width:15,height:25,depth:5},scene);
-  cliff.position.set(25,11,-43);cliff.material=stone;
+  const cliff=MeshBuilder.CreateBox("waterfall-cliff",{width:17,height:27,depth:6},scene);
+  cliff.position.set(12,12,-32);cliff.material=stone;
   const fall=MeshBuilder.CreatePlane("waterfall-sheet",{width:5.8,height:19,sideOrientation:MeshBuilder.DOUBLESIDE},scene);
-  fall.position.set(23.2,9.6,-40.25);fall.material=water;
+  fall.position.set(10.8,10.1,-28.8);fall.material=water;
   const pool=MeshBuilder.CreateDisc("waterfall-pool",{radius:7,tessellation:48},scene);
-  pool.rotation.x=Math.PI/2;pool.position.set(23,0.12,-34);pool.scaling.x=1.7;pool.material=water;
+  pool.rotation.x=Math.PI/2;pool.position.set(10.6,0.12,-22.5);pool.scaling.x=1.7;pool.material=water;
 
   // Layered cliff outcrops break up the flat cliff silhouette and frame the falls.
   const cliffRock=makePBR(scene,"waterfall-cliff-outcrop","#46534d",.96);
   const cliffLedge=makePBR(scene,"waterfall-wet-rock","#354640",.72);
   for(const [x,y,z,size] of [
-    [17.2,2.2,-41,4.1],[19.1,7.5,-44,3.3],[28.8,3.1,-42,4.5],
-    [30.4,8.8,-45,3.6],[18.2,14.5,-44,3.8],[29.2,16.2,-43,3.4],
-    [21.2,1.1,-36,2.2],[26.4,1.35,-36.8,2.5]
+    [4.2,2.2,-30,4.1],[6.1,7.5,-33,3.3],[16.8,3.1,-31,4.5],
+    [18.4,8.8,-34,3.6],[5.2,14.5,-34,3.8],[17.2,16.2,-32,3.4],
+    [8.2,1.1,-24,2.2],[13.4,1.35,-24.8,2.5]
   ]){
     const outcrop=MeshBuilder.CreatePolyhedron("waterfall-cliff-outcrop",{type:1,size},scene);
     outcrop.position.set(x,y,z);outcrop.scaling.set(1.25,.9,.72);outcrop.rotation.set(.12*x,.17*z,.08*y);
@@ -445,15 +455,15 @@ function createCinematicLandmarks(scene, materials, shadows) {
   }
   const poolFoam=makePBR(scene,"waterfall-pool-foam","#a9c4bd",.3);
   poolFoam.alpha=.42;poolFoam.emissiveColor=new Color3(.08,.12,.1);
-  for(const [x,z,r] of [[20.5,-33,1.7],[24.2,-32.4,2.2],[27,-34.5,1.45],[22.8,-37,1.25]]){
+  for(const [x,z,r] of [[8.1,-21.5,1.7],[11.2,-20.4,2.2],[14,-23,1.45],[9.8,-25,1.25]]){
     const foam=MeshBuilder.CreateDisc("waterfall-pool-foam",{radius:r,tessellation:28},scene);
     foam.rotation.x=Math.PI/2;foam.position.set(x,.19,z);foam.scaling.x=1.65;foam.material=poolFoam;
   }
   const wetShelf=MeshBuilder.CreateBox("waterfall-wet-rock-shelf",{width:9,height:.38,depth:2.2},scene);
-  wetShelf.position.set(23,.42,-38.2);wetShelf.rotation.x=-.08;wetShelf.material=cliffLedge;
+  wetShelf.position.set(10.6,.42,-27.2);wetShelf.rotation.x=-.08;wetShelf.material=cliffLedge;
 
   // Timber rescue lookout tower on the right side of the valley.
-  const towerX=22,towerZ=-35;
+  const towerX=17,towerZ=-25;
   const addBox=(name,size,pos,mat)=>{
     const m=MeshBuilder.CreateBox(name,size,scene);m.position.set(...pos);m.material=mat;return m;
   };
@@ -500,7 +510,7 @@ function createCinematicLandmarks(scene, materials, shadows) {
   }
   const tailRotor=MeshBuilder.CreateBox("helicopter-tail-rotor",{width:.12,height:2.2,depth:.12},scene);
   tailRotor.position.set(.28,.2,-5.05);tailRotor.parent=heli;tailRotor.material=towerDark;
-  heli.position.set(2,17,-20);heli.rotation.y=-.35;
+  heli.position.set(-7,15,-17);heli.rotation.y=-.35;
   return {heli,rotor,tailRotor,beacon,waterfall:fall,pool};
 }
 
@@ -545,7 +555,7 @@ async function createGame() {
 
   const camera = new ArcRotateCamera(
     "third-person-orbit-camera",
-    -Math.PI / 2.15,
+    Math.PI / 2.15,
     1.18,
     25,
     new Vector3(0, 2.2, 2),
@@ -670,7 +680,7 @@ async function createGame() {
     const t=performance.now()/1000;
     cinematic.rotor.rotation.y=t*18;
     cinematic.tailRotor.rotation.z=t*24;
-    cinematic.heli.position.x=2+Math.sin(t*.16)*1.7;
+    cinematic.heli.position.x=-7+Math.sin(t*.16)*1.7;
     cinematic.heli.position.y=15+Math.sin(t*.7)*.28;
     cinematic.heli.rotation.z=Math.sin(t*.16)*.025;
     cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
