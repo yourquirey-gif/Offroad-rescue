@@ -84,6 +84,41 @@ function createRock(scene, x, y, z, scale, material) {
   return rock;
 }
 
+function createRescueBase(scene, materials) {
+  const concrete=makePBR(scene,"base-concrete","#555a52",.92);
+  const dark=makePBR(scene,"base-structure-metal","#252e2a",.52,.62);
+  const trim=makePBR(scene,"base-amber-trim","#c18b3e",.48,.3);
+  const wall=makePBR(scene,"hangar-wall","#73776d",.88);
+  const glass=makePBR(scene,"hangar-window","#243c3d",.2,.25);
+  const floor=MeshBuilder.CreateGround("rescue-base-apron",{width:30,height:22},scene);
+  floor.position.set(0,.035,-5);floor.material=concrete;floor.receiveShadows=true;
+  const add=(name,size,pos,mat)=>{
+    const m=MeshBuilder.CreateBox(name,size,scene);m.position.set(...pos);m.material=mat;m.receiveShadows=true;return m;
+  };
+  add("hangar-back-wall",{width:17,height:5.6,depth:.42},[0,2.8,-14],wall);
+  add("hangar-left-wall",{width:.42,height:5.6,depth:10},[-8.3,2.8,-9],wall);
+  add("hangar-right-wall",{width:.42,height:5.6,depth:10},[8.3,2.8,-9],wall);
+  add("hangar-roof",{width:17.2,height:.38,depth:10.5},[0,5.7,-9],dark);
+  add("hangar-front-beam",{width:17,height:.42,depth:.5},[0,5.15,-4],trim);
+  for(const x of [-7.9,-5.5,5.5,7.9])add("hangar-support",{width:.34,height:5.1,depth:.38},[x,2.55,-4.2],dark);
+  add("workshop-door-left",{width:3.1,height:3.8,depth:.12},[-6.8,2,-3.72],dark);
+  add("workshop-door-right",{width:3.1,height:3.8,depth:.12},[6.8,2,-3.72],dark);
+  for(const x of [-6.8,6.8])add("workshop-window",{width:2.4,height:1.1,depth:.08},[x,3.65,-3.62],glass);
+  add("rescue-base-sign",{width:5.8,height:1.15,depth:.16},[0,4.25,-3.68],dark);
+  add("rescue-base-sign-accent",{width:5.35,height:.07,depth:.18},[0,3.72,-3.58],trim);
+  const light=new PBRMaterial("hangar-led-emission",scene);
+  light.albedoColor=new Color3(1,.82,.52);light.emissiveColor=new Color3(.9,.62,.25);
+  for(const x of [-5,0,5])add("hangar-ceiling-light",{width:2.2,height:.07,depth:.22},[x,5.42,-5.5],light);
+  for(const x of [-10,10]){
+    const pole=MeshBuilder.CreateCylinder("yard-floodlight-pole",{height:7,diameter:.16,tessellation:10},scene);
+    pole.position.set(x,3.5,-1);pole.material=dark;
+    add("yard-floodlight",{width:.9,height:.3,depth:.45},[x,7,-1],light);
+  }
+  const stripe=makePBR(scene,"parking-line-paint","#d0b36c",.8);
+  for(const x of [-5.4,5.4])add("parking-bay-line",{width:.09,height:.025,depth:8},[x,.065,3],stripe);
+  return {floor};
+}
+
 function createVehicle(scene, materials) {
   const root = new TransformNode("trail-scout-root", scene);
 
@@ -137,16 +172,33 @@ function createVehicle(scene, materials) {
     return wheel;
   });
 
-  const bumper = MeshBuilder.CreateBox("front-bumper", {
-    width: 2.28,
-    height: 0.22,
-    depth: 0.24
-  }, scene);
-  bumper.position.set(0, 0.83, 2.12);
-  bumper.parent = root;
-  bumper.material = materials.metal;
-
-  return { root, meshes: [chassis, cabin, glass, ...wheels, bumper] };
+  const bumper = MeshBuilder.CreateBox("front-bumper", {width:2.28,height:.22,depth:.24}, scene);
+  bumper.position.set(0,.83,2.12); bumper.parent=root; bumper.material=materials.metal;
+  const details=[];
+  const addBox=(name,size,pos,material)=>{
+    const mesh=MeshBuilder.CreateBox(name,size,scene);mesh.position.set(...pos);mesh.parent=root;mesh.material=material;details.push(mesh);return mesh;
+  };
+  addBox("front-grille",{width:1.02,height:.34,depth:.045},[0,1.12,2.075],materials.metal);
+  addBox("bull-bar-top",{width:2.18,height:.09,depth:.12},[0,1.35,2.2],materials.metal);
+  addBox("bull-bar-left",{width:.09,height:.62,depth:.12},[-1.02,1.08,2.2],materials.metal);
+  addBox("bull-bar-right",{width:.09,height:.62,depth:.12},[1.02,1.08,2.2],materials.metal);
+  addBox("winch-housing",{width:.48,height:.25,depth:.2},[0,.91,2.29],materials.metal);
+  const lampMat=new PBRMaterial("warm-led-lamps",scene);
+  lampMat.albedoColor=new Color3(.95,.82,.55);lampMat.emissiveColor=new Color3(.75,.52,.22);
+  addBox("headlamp-left",{width:.32,height:.2,depth:.06},[-.77,1.38,2.08],lampMat);
+  addBox("headlamp-right",{width:.32,height:.2,depth:.06},[.77,1.38,2.08],lampMat);
+  addBox("roof-rack-base",{width:1.92,height:.08,depth:2.12},[0,2.42,-.25],materials.metal);
+  addBox("roof-rack-front",{width:1.92,height:.13,depth:.08},[0,2.52,.78],materials.metal);
+  addBox("roof-rack-back",{width:1.92,height:.13,depth:.08},[0,2.52,-1.28],materials.metal);
+  addBox("roof-light-bar",{width:1.35,height:.12,depth:.13},[0,2.58,.15],lampMat);
+  addBox("snorkel",{width:.12,height:1.2,depth:.12},[-.91,1.95,1.25],materials.metal);
+  addBox("side-step-left",{width:.18,height:.12,depth:2.2},[-1.14,.69,-.05],materials.metal);
+  addBox("side-step-right",{width:.18,height:.12,depth:2.2},[1.14,.69,-.05],materials.metal);
+  addBox("mirror-left",{width:.16,height:.13,depth:.28},[-1.04,1.83,.76],materials.metal);
+  addBox("mirror-right",{width:.16,height:.13,depth:.28},[1.04,1.83,.76],materials.metal);
+  const spare=MeshBuilder.CreateCylinder("rear-spare-tyre",{diameter:.86,height:.28,tessellation:24},scene);
+  spare.rotation.z=Math.PI/2;spare.position.set(0,1.18,-2.08);spare.parent=root;spare.material=materials.rubber;details.push(spare);
+  return {root,meshes:[chassis,cabin,glass,...wheels,bumper,...details]};
 }
 
 async function createGame() {
@@ -244,6 +296,7 @@ async function createGame() {
   road.position.set(0, 0.025, -12);
   road.material = materials.road;
   road.receiveShadows = true;
+  const rescueBase = createRescueBase(scene, materials);
 
   const hemi = new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene);
   hemi.intensity = 0.72;
@@ -305,7 +358,7 @@ async function createGame() {
   setLoading(100, "3D foundation ready");
   window.dispatchEvent(new Event("offroad-scene-ready"));
 
-  return { engine, scene, camera, vehicle };
+  return { engine, scene, camera, vehicle, rescueBase };
 }
 
 createGame().catch(showError);
