@@ -15,8 +15,10 @@ import {
   ShadowGenerator,
   VertexBuffer,
   VertexData,
-  Texture
+  Texture,
+  SceneLoader
 } from "@babylonjs/core";
+import "@babylonjs/loaders/glTF";
 import "./styles.css";
 import "./lobby.js";
 
@@ -562,6 +564,31 @@ function createCinematicLandmarks(scene, materials, shadows) {
   return {heli,rotor,tailRotor,beacon,waterfall:fall,pool};
 }
 
+async function loadLicensedHero4x4(scene, fallbackVehicle) {
+  // CC0 GLB published by Mint: 19,482 triangles, embedded PBR textures.
+  // The procedural vehicle remains as a fallback if the asset host is unavailable.
+  const assetRoot = "https://cdn.mint.gg/owned-artifacts/";
+  const assetFile = "389b48a06efe7dc78cf9e62227640670f8b2af129b5f9665deaa9fececb3dfc3";
+  const imported = await SceneLoader.ImportMeshAsync(
+    null, assetRoot, assetFile, scene, undefined, ".glb"
+  );
+  const root = new TransformNode("licensed-hero-4x4-root", scene);
+  const meshes = imported.meshes.filter(mesh => mesh !== imported.meshes[0]);
+  for (const mesh of meshes) {
+    mesh.parent = root;
+    mesh.receiveShadows = true;
+    mesh.isPickable = false;
+  }
+  // The source GLB is approximately 1.89 m long; scale uniformly to a
+  // full-size rescue 4x4 footprint without distorting its proportions.
+  root.scaling.setAll(2.15);
+  root.position.set(2.25, 0.02, 5);
+  root.rotation.y = 0;
+  fallbackVehicle.meshes.forEach(mesh => mesh.setEnabled(false));
+  fallbackVehicle.root.setEnabled(false);
+  return { root, meshes, source: "Mint CC0 Off-Road 4x4 Vehicle" };
+}
+
 async function createGame() {
   setLoading(8, "Checking browser graphics…");
 
@@ -714,9 +741,17 @@ async function createGame() {
 
   setLoading(82, "Preparing the rescue vehicle…");
   setLoading(78, "Preparing rescue 4×4…");
-  const vehicle = createVehicle(scene, materials);
-  vehicle.root.position.set(2.25, 0, 5);
-  vehicle.root.scaling.set(1.12, 1.12, 1.12);
+  const fallbackVehicle = createVehicle(scene, materials);
+  fallbackVehicle.root.position.set(2.25, 0, 5);
+  fallbackVehicle.root.scaling.set(1.12, 1.12, 1.12);
+  let vehicle = fallbackVehicle;
+  setLoading(84, "Loading detailed rescue 4×4 model…");
+  try {
+    vehicle = await loadLicensedHero4x4(scene, fallbackVehicle);
+    console.info("[OFFROAD RESCUE] Detailed CC0 hero vehicle loaded.");
+  } catch (assetError) {
+    console.warn("[OFFROAD RESCUE] Hero vehicle asset unavailable; using local fallback.", assetError);
+  }
   camera.target = new Vector3(2.25, 1.52, 4.7);
   const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
@@ -739,8 +774,10 @@ async function createGame() {
     cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
     cinematic.waterfall.position.y=9.6+Math.sin(t*2.4)*.035;
     cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;
-    vehicle.root.position.y=Math.sin(t*1.15)*.018;
-    vehicle.root.rotation.y=Math.sin(t*.22)*.018;
+    if (vehicle === fallbackVehicle) {
+      vehicle.root.position.y=Math.sin(t*1.15)*.018;
+      vehicle.root.rotation.y=Math.sin(t*.22)*.018;
+    }
   });
   engine.runRenderLoop(() => {
     if (!scene.isDisposed) scene.render();
