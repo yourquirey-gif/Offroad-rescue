@@ -1,4 +1,3 @@
-import "@babylonjs/core/Debug/debugLayer";
 import {
   Engine,
   Scene,
@@ -10,10 +9,10 @@ import {
   ArcRotateCamera,
   MeshBuilder,
   PBRMaterial,
-  StandardMaterial,
   TransformNode,
   ShadowGenerator,
-  HavokPlugin
+  VertexBuffer,
+  VertexData
 } from "@babylonjs/core";
 import "./styles.css";
 
@@ -43,14 +42,22 @@ function makePBR(scene, name, color, roughness = 0.9, metallic = 0) {
   return material;
 }
 
-function createTree(scene, x, z, scale = 1, materials) {
+function terrainHeight(x, z) {
+  const shoulder = Math.max(0, Math.abs(x) - 5) * 0.12;
+  const ridgeA = Math.sin(x * 0.11 + z * 0.035) * 2.3;
+  const ridgeB = Math.cos(z * 0.09 - x * 0.04) * 1.8;
+  const rise = Math.min(1, Math.max(0, (Math.abs(x) - 4) / 12));
+  return (ridgeA + ridgeB + shoulder) * rise;
+}
+
+function createTree(scene, x, z, scale = 1, materials, baseY = 0) {
   const trunk = MeshBuilder.CreateCylinder("tree-trunk", {
     height: 2.8 * scale,
     diameterTop: 0.22 * scale,
     diameterBottom: 0.42 * scale,
     tessellation: 7
   }, scene);
-  trunk.position.set(x, 1.4 * scale, z);
+  trunk.position.set(x, baseY + 1.4 * scale, z);
   trunk.material = materials.bark;
   trunk.receiveShadows = true;
 
@@ -60,7 +67,7 @@ function createTree(scene, x, z, scale = 1, materials) {
     diameterBottom: 2.7 * scale,
     tessellation: 8
   }, scene);
-  crown.position.set(x, 4.1 * scale, z);
+  crown.position.set(x, baseY + 4.1 * scale, z);
   crown.material = materials.foliage;
   crown.receiveShadows = true;
   return [trunk, crown];
@@ -162,6 +169,9 @@ async function createGame() {
   scene.clearColor = new Color4(0.48, 0.59, 0.62, 1);
   scene.ambientColor = new Color3(0.28, 0.3, 0.26);
   scene.collisionsEnabled = true;
+  scene.fogMode = Scene.FOGMODE_EXP2;
+  scene.fogDensity = 0.0022;
+  scene.fogColor = new Color3(0.48, 0.59, 0.62);
 
   const camera = new ArcRotateCamera(
     "third-person-orbit-camera",
@@ -196,8 +206,18 @@ async function createGame() {
   const ground = MeshBuilder.CreateGround("valley-ground", {
     width: 150,
     height: 150,
-    subdivisions: 2
+    subdivisions: 100
   }, scene);
+  const terrainPositions = ground.getVerticesData(VertexBuffer.PositionKind);
+  const terrainIndices = ground.getIndices();
+  const terrainNormals = new Float32Array(terrainPositions.length);
+  for (let i = 0; i < terrainPositions.length; i += 3) {
+    terrainPositions[i + 1] = terrainHeight(terrainPositions[i], terrainPositions[i + 2]);
+  }
+  VertexData.ComputeNormals(terrainPositions, terrainIndices, terrainNormals);
+  ground.updateVerticesData(VertexBuffer.PositionKind, terrainPositions);
+  ground.updateVerticesData(VertexBuffer.NormalKind, terrainNormals);
+  ground.refreshBoundingInfo();
   ground.material = materials.ground;
   ground.receiveShadows = true;
 
@@ -232,7 +252,7 @@ async function createGame() {
     [-22, 35, 1.4], [23, 38, 1.5], [-8, 42, 1.3], [9, 46, 1.4]
   ];
   for (const [x, z, scale] of treePositions) {
-    const [trunk, crown] = createTree(scene, x, z, scale, materials);
+    const [trunk, crown] = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
     shadows.addShadowCaster(trunk);
     shadows.addShadowCaster(crown);
   }
@@ -241,7 +261,7 @@ async function createGame() {
     [-7, 0.55, -15, 1.6], [8, 0.6, -28, 1.8], [-10, 0.45, 17, 1.2],
     [11, 0.5, 24, 1.4], [-23, 0.7, -8, 2], [24, 0.65, 18, 1.9]
   ]) {
-    const rock = createRock(scene, x, y, z, size, materials.rock);
+    const rock = createRock(scene, x, terrainHeight(x, z) + y, z, size, materials.rock);
     shadows.addShadowCaster(rock);
   }
 
@@ -259,7 +279,11 @@ async function createGame() {
 
   setLoading(94, "Finalizing the scene…");
   scene.onBeforeRenderObservable.add(() => {
-    camera.target.copyFrom(vehicle.root.position.add(new Vector3(0, 1.1, 0)));
+    camera.target.copyFromFloats(
+      vehicle.root.position.x,
+      vehicle.root.position.y + 1.1,
+      vehicle.root.position.z
+    );
   });
 
   engine.runRenderLoop(() => {
