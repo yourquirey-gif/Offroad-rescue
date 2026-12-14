@@ -1,3 +1,4 @@
+import { Vector3 } from "@babylonjs/core";
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export function createVehicleController({vehicle,camera,scene,terrainHeight}){
  const root=vehicle.root; const keys=new Set(); const touch={left:false,right:false,throttle:false,brake:false};
