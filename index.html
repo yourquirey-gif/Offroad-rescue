@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#101915" />
+    <meta name="description" content="OFFROAD RESCUE — a realistic off-road driving and rescue simulator." />
+    <title>OFFROAD RESCUE</title>
+  </head>
+  <body>
+    <main id="game-shell">
+      <canvas id="game-canvas" aria-label="OFFROAD RESCUE 3D game scene"></canvas>
+      <div class="vignette" aria-hidden="true"></div>
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="OFFROAD RESCUE home">
+          <span class="brand-mark">OR</span>
+          <span class="brand-copy"><strong>OFFROAD</strong><small>RESCUE OPERATIONS</small></span>
+        </a>
+        <div class="phase-pill"><span class="status-dot"></span> PHASE 01 · 3D FOUNDATION</div>
+      </header>
+      <section class="intro-panel" aria-live="polite">
+        <p class="eyebrow">THE ROAD ENDS. THE RESCUE DOESN'T.</p>
+        <h1>OFFROAD <em>RESCUE</em></h1>
+        <p class="intro-copy">A new rescue operation is taking shape.</p>
+        <div class="loading-track"><span id="loading-bar"></span></div>
+        <p id="loading-label" class="loading-label">Preparing the environment…</p>
+      </section>
+      <footer class="bottom-bar">
+        <span class="build-label">PRE-ALPHA BUILD <b>0.1.0</b></span>
+        <span class="scene-label">PINEWOOD VALLEY · TEST SCENE</span>
+      </footer>
+      <div id="error-panel" class="error-panel" hidden>
+        <strong>Unable to start the 3D scene</strong>
+        <span id="error-message">Please try a browser with WebGL 2 support.</span>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
