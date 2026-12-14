@@ -383,7 +383,7 @@ function createVehicle(scene, materials) {
   addBox("rear-tow-ball",{width:.16,height:.16,depth:.16},[0,.59,-2.53],rimMat);
   addBox("fuel-filler-cap",{width:.12,height:.12,depth:.035},[1.105,1.48,-.94],rimMat);
   addBox("roof-rack-side-left",{width:.08,height:.14,depth:1.95},[-.91,2.53,-.25],materials.metal);
-  addBox("roof-rack-side-right",{width:.08,height:.14,depth:1.95],[.91,2.53,-.25],materials.metal);
+  addBox("roof-rack-side-right",{width:.08,height:.14,depth:1.95},[.91,2.53,-.25],materials.metal);
 
   const rescueLabelTexture=new DynamicTexture("vehicle-rescue-side-label",{width:512,height:128},scene,false);
   const labelContext=rescueLabelTexture.getContext();
