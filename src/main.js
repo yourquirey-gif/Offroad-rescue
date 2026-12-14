@@ -476,17 +476,13 @@ async function createGame() {
     new Vector3(0, 2.2, 2),
     scene
   );
-  camera.lowerRadiusLimit = 13;
-  camera.upperRadiusLimit = 34;
-  camera.lowerBetaLimit = 0.55;
-  camera.upperBetaLimit = 1.42;
-  camera.wheelPrecision = 45;
+  // Fixed reference-style lobby composition: camera never orbits, pans, zooms or auto-rotates.
+  camera.lowerRadiusLimit = 25;
+  camera.upperRadiusLimit = 25;
+  camera.lowerBetaLimit = 1.18;
+  camera.upperBetaLimit = 1.18;
   camera.panningSensibility = 0;
-  camera.attachControl(canvas, true);
-  let lastCameraInput=performance.now();
-  const markCameraInput=()=>{lastCameraInput=performance.now();};
-  canvas.addEventListener("pointerdown",markCameraInput,{passive:true});
-  canvas.addEventListener("wheel",markCameraInput,{passive:true});
+  camera.detachControl();
 
   setLoading(36, "Preparing natural materials…");
   const materials = {
@@ -544,11 +540,7 @@ async function createGame() {
     engine.setHardwareScalingLevel(scale);
     scene.meshes.forEach(mesh => { mesh.receiveShadows = quality !== "low"; });
   });
-  window.addEventListener("offroad-camera-sensitivity", event => {
-    camera.angularSensibilityX = event.detail?.value === "slow" ? 1800 : 1000;
-    camera.angularSensibilityY = event.detail?.value === "slow" ? 1800 : 1000;
-  });
-  shadows.useBlurExponentialShadowMap = true;
+camera sensitivity handler  shadows.useBlurExponentialShadowMap = true;
   shadows.blurKernel = 16;
   shadows.usePercentageCloserFiltering = true;
   shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
@@ -608,15 +600,6 @@ async function createGame() {
     cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;
     vehicle.root.position.y=Math.sin(t*1.15)*.018;
     vehicle.root.rotation.y=Math.sin(t*.22)*.018;
-    if(performance.now()-lastCameraInput>1600){
-      camera.alpha-=engine.getDeltaTime()/1000*.018;
-    }
-  });
-  window.addEventListener("lobby-camera-focus",event=>{
-    const focus=event.detail||{};
-    if(focus.target) camera.setTarget(new Vector3(...focus.target));
-    if(focus.radius) camera.radius=focus.radius;
-    lastCameraInput=performance.now();
   });
   engine.runRenderLoop(() => {
     if (!scene.isDisposed) scene.render();
