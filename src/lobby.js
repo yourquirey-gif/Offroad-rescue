@@ -28,7 +28,6 @@ navButtons.forEach(button => button.addEventListener("click", () => showScreen(b
 content.addEventListener("click", event => {
   if (event.target.closest('[data-action="start"]')) showScreen("missions");
 });
-document.querySelector("#back-home").addEventListener("click", () => showScreen("home"));
 document.querySelector("#quit-game").addEventListener("click", () => {
   title.textContent = "OPERATION STANDBY";
   content.innerHTML = '<p class="panel-copy">You can close this browser tab to leave the game. Your rescue team will be waiting here.</p>';
