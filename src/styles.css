@@ -93,3 +93,31 @@ h1 em { display: block; margin-top: 9px; color: #d8b567; font-style: normal; }
 @media(max-width:760px){#lobby{inset:78px 18px 58px;grid-template-columns:1fr;gap:14px;align-content:start;overflow-y:auto;padding-bottom:30px}.lobby-nav{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px 0 7px;border-left:0;border-bottom:1px solid rgba(224,190,117,.3);background:rgba(7,14,10,.3)}.nav-caption{grid-column:1/-1;padding:0 10px 7px}.nav-item{padding:11px 9px;font-size:9px;gap:8px}.nav-spacer{display:none}.quit-item{margin:0}.lobby-content{min-height:0;padding:5px 0 18px}.content-topline{margin-bottom:20px}.panel-heading h2{font-size:38px}.panel-content{margin-top:15px}.panel-footer{padding-top:13px}.lobby-bottom{font-size:7px}.phase-pill{font-size:7px;letter-spacing:.06em;padding:8px}}
 @media(max-width:420px){.brand-copy strong{font-size:13px}.brand-copy small{font-size:7px}.phase-pill{max-width:150px;text-align:center;line-height:1.5}.panel-heading h2{font-size:33px}.home-meta{gap:12px}.vehicle-card,.mission-card{padding:10px}.vehicle-card b,.mission-card b{font-size:6px}}
 @media(max-height:650px) and (min-width:761px){#lobby{top:72px;bottom:45px;grid-template-columns:190px minmax(280px,480px)}.lobby-nav{min-height:320px}.content-topline{margin-bottom:18px}.lobby-content{min-height:310px}.panel-content{margin-top:14px}}
+
+
+/* Portrait lock: the playable lobby is landscape-only on phones and small tablets. */
+.rotate-overlay{display:none}
+@media(max-width:760px) and (orientation:portrait){
+  #game-shell > :not(.rotate-overlay){visibility:hidden!important;pointer-events:none!important}
+  .rotate-overlay{position:fixed;z-index:100;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:radial-gradient(ellipse at center,#26392e 0%,#101915 72%);color:#f5f0df}
+  .rotate-icon{font:700 54px/1 "DM Sans",sans-serif;color:#e2b65e;transform:rotate(-45deg)}
+  .rotate-overlay strong{font:900 26px "Barlow Condensed",Impact,sans-serif;letter-spacing:.12em}
+  .rotate-overlay span{max-width:260px;color:rgba(245,240,223,.72);font-size:12px;line-height:1.6}
+}
+@media(max-width:760px) and (orientation:landscape){
+  #lobby{inset:58px 16px 42px;grid-template-columns:minmax(142px,25vw) minmax(250px,420px);gap:clamp(14px,3vw,34px);align-content:center;overflow:hidden;padding:0}
+  .lobby-nav{min-height:0;padding:10px 0;display:flex;border-left:1px solid rgba(224,190,117,.4);border-bottom:0;background:linear-gradient(90deg,rgba(7,14,10,.34),transparent)}
+  .nav-caption{padding:0 12px 10px}
+  .nav-item{padding:11px 12px;font-size:9px;gap:8px}
+  .nav-spacer{flex:1}.quit-item{margin-top:6px}
+  .lobby-content{min-height:0;padding:0 0 10px;max-width:420px}
+  .content-topline{margin-bottom:12px}
+  .panel-heading h2{font-size:clamp(28px,4vw,42px)}
+  .panel-content{margin-top:10px}
+  .panel-copy{font-size:11px;line-height:1.5;margin-bottom:14px}
+  .panel-footer{padding-top:10px}.lobby-bottom{font-size:7px}
+  .topbar,.bottom-bar{padding:9px 16px}
+  .brand-mark{width:30px;height:30px}
+  .brand-copy strong{font-size:13px}
+  .phase-pill{font-size:7px;padding:6px 9px}
+}
