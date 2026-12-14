@@ -542,8 +542,6 @@ async function createGame() {
     const quality = event.detail?.quality || "high";
     const scale = quality === "low" ? 1.65 : quality === "medium" ? 1.25 : Math.max(1, window.devicePixelRatio / 1.5);
     engine.setHardwareScalingLevel(scale);
-    shadows.getShadowMap().refreshRate = quality === "low" ? 2 : 1;
-    shadows.getShadowMap().renderList = shadows.getShadowMap().renderList || [];
     scene.meshes.forEach(mesh => { mesh.receiveShadows = quality !== "low"; });
   });
   window.addEventListener("offroad-camera-sensitivity", event => {
