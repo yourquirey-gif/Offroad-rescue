@@ -538,6 +538,18 @@ async function createGame() {
   sun.diffuse = new Color3(1, 0.88, 0.69);
 
   const shadows = new ShadowGenerator(window.innerWidth < 700 ? 1024 : 2048, sun);
+  window.addEventListener("offroad-graphics-quality", event => {
+    const quality = event.detail?.quality || "high";
+    const scale = quality === "low" ? 1.65 : quality === "medium" ? 1.25 : Math.max(1, window.devicePixelRatio / 1.5);
+    engine.setHardwareScalingLevel(scale);
+    shadows.getShadowMap().refreshRate = quality === "low" ? 2 : 1;
+    shadows.getShadowMap().renderList = shadows.getShadowMap().renderList || [];
+    scene.meshes.forEach(mesh => { mesh.receiveShadows = quality !== "low"; });
+  });
+  window.addEventListener("offroad-camera-sensitivity", event => {
+    camera.angularSensibilityX = event.detail?.value === "slow" ? 1800 : 1000;
+    camera.angularSensibilityY = event.detail?.value === "slow" ? 1800 : 1000;
+  });
   shadows.useBlurExponentialShadowMap = true;
   shadows.blurKernel = 16;
   shadows.usePercentageCloserFiltering = true;\n  shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
