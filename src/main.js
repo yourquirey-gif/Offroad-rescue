@@ -396,6 +396,38 @@ function createVehicle(scene, materials) {
     const label=MeshBuilder.CreatePlane("rescue-vehicle-door-marking",{width:1.08,height:.27,sideOrientation:MeshBuilder.DOUBLESIDE},scene);
     label.position.set(side*1.115,1.34,-.34);label.rotation.y=side*Math.PI/2;label.parent=root;label.material=labelMat;details.push(label);
   }
+  // Rounded rescue styling pass: lamps, windscreen framing, fender guards and recovery hardware.
+  const lampGlass=new PBRMaterial("round-rescue-lamp-glass",scene);
+  lampGlass.albedoColor=new Color3(1,.88,.62);
+  lampGlass.emissiveColor=new Color3(.9,.66,.3);
+  lampGlass.roughness=.18;
+  for(const x of [-.78,.78]){
+    const head=MeshBuilder.CreateCylinder("round-front-headlamp",{diameter:.34,height:.11,tessellation:24},scene);
+    head.rotation.x=Math.PI/2;head.position.set(x,1.39,2.13);head.parent=root;head.material=lampGlass;details.push(head);
+    const bezel=MeshBuilder.CreateTorus("headlamp-metal-bezel",{diameter:.4,thickness:.055,tessellation:24},scene);
+    bezel.position.set(x,1.39,2.19);bezel.parent=root;bezel.material=rimMat;details.push(bezel);
+  }
+  for(const x of [-.53,.53]){
+    const fog=MeshBuilder.CreateSphere("bumper-fog-lamp",{diameter:.2,segments:16},scene);
+    fog.scaling.set(1,.82,.55);fog.position.set(x,.88,2.29);fog.parent=root;fog.material=lampGlass;details.push(fog);
+  }
+  // Slanted front windscreen and visible pillars break up the squared cabin silhouette.
+  const windscreen=MeshBuilder.CreatePlane("front-windscreen",{width:1.55,height:.73,sideOrientation:MeshBuilder.DOUBLESIDE},scene);
+  windscreen.position.set(0,1.94,.765);windscreen.rotation.x=-.18;windscreen.parent=root;windscreen.material=materials.glass;details.push(windscreen);
+  for(const x of [-.86,.86]){
+    const pillar=MeshBuilder.CreateCylinder("windscreen-pillar",{height:1.04,diameter:.095,tessellation:10},scene);
+    pillar.position.set(x,1.92,.72);pillar.rotation.x=-.18;pillar.parent=root;pillar.material=materials.vehiclePaint;details.push(pillar);
+    const guard=MeshBuilder.CreateTube("front-fender-tube",{path:[new Vector3(x*1.02,.93,1.92),new Vector3(x*1.08,1.5,1.65),new Vector3(x*1.08,1.5,1.02),new Vector3(x*1.02,.93,.78)],radius:.055,tessellation:8},scene);
+    guard.parent=root;guard.material=rimMat;details.push(guard);
+  }
+  const frontPlate=MeshBuilder.CreateBox("rescue-front-number-plate",{width:.62,height:.16,depth:.035},scene);
+  frontPlate.position.set(0,.99,2.34);frontPlate.parent=root;frontPlate.material=materials.metal;details.push(frontPlate);
+  const roofBeaconBar=MeshBuilder.CreateBox("full-width-emergency-lightbar",{width:1.35,height:.13,depth:.22},scene);
+  roofBeaconBar.position.set(0,2.69,.2);roofBeaconBar.parent=root;roofBeaconBar.material=rimDark;details.push(roofBeaconBar);
+  for(const x of [-.48,-.16,.16,.48]){
+    const led=MeshBuilder.CreateSphere("lightbar-led",{diameter:.15,segments:12},scene);
+    led.position.set(x,2.77,.2);led.parent=root;led.material=x<0?beaconRed:beaconBlue;details.push(led);
+  }
   return {root,meshes:[chassis,cabin,glass,...wheels,bumper,...details]};
 }
 
@@ -415,12 +447,28 @@ function createCinematicLandmarks(scene, materials, shadows) {
   water.backFaceCulling=false;
 
   // Layered mountain silhouettes create a deep valley horizon.
-  const peaks=[[-34,-54,23,39],[-19,-63,26,47],[2,-69,29,52],[25,-61,25,45],[43,-48,21,37]];
+  const peaks=[[-39,-58,25,42],[-22,-67,28,51],[1,-73,32,57],[27,-66,27,49],[47,-53,23,40]];
   for(const [x,z,r,h] of peaks){
-    const mountain=MeshBuilder.CreateCylinder("distant-mountain",{height:h,diameterTop:0,diameterBottom:r*2,tessellation:5},scene);
-    mountain.position.set(x,h/2-1,z);mountain.rotation.y=x*.013;mountain.material=stone;
-    const cap=MeshBuilder.CreateCylinder("snow-capped-peak",{height:h*.26,diameterTop:0,diameterBottom:r*.72,tessellation:5},scene);
-    cap.position.set(x,h*.87-1,z);cap.rotation.y=mountain.rotation.y;cap.material=snow;
+    const mountain=MeshBuilder.CreatePolyhedron("jagged-alpine-mountain",{type:2,size:1},scene);
+    mountain.position.set(x,h*.43-1,z);
+    mountain.scaling.set(r*.95,h*.78,r*.72);
+    mountain.rotation.y=x*.013;
+    mountain.material=stone;
+    mountain.receiveShadows=true;
+    const snowCap=MeshBuilder.CreatePolyhedron("broken-snow-peak",{type:1,size:1},scene);
+    snowCap.position.set(x,h*.79-1,z-.12);
+    snowCap.scaling.set(r*.58,h*.34,r*.48);
+    snowCap.rotation.y=mountain.rotation.y+.24;
+    snowCap.material=snow;
+    snowCap.receiveShadows=true;
+    // Snow tongues descend irregularly from the summit instead of forming a flat cone band.
+    for(let tongue=0;tongue<3;tongue++){
+      const drift=MeshBuilder.CreatePolyhedron("mountain-snow-drift",{type:1,size:1},scene);
+      drift.position.set(x+(tongue-1)*r*.24,h*(.59+((tongue%2)*.06)),z+r*(tongue===1?.18:-.12));
+      drift.scaling.set(r*.19,h*.22,r*.13);
+      drift.rotation.set(.12*tongue,mountain.rotation.y,.16*(tongue-1));
+      drift.material=snow;
+    }
   }
 
 
@@ -555,20 +603,20 @@ async function createGame() {
 
   const camera = new ArcRotateCamera(
     "third-person-orbit-camera",
-    3.92,
-    1.19,
-    13.8,
-    new Vector3(2.25, 1.48, 5),
+    2.18,
+    1.16,
+    15.2,
+    new Vector3(2.25, 1.52, 4.7),
     scene
   );
   // Locked low front-left three-quarter showcase framing.
   // The camera is deliberately closer and on the opposite (driver-side) front
   // corner than the earlier rear/right-biased composition.
-  camera.fov = 0.78;
-  camera.lowerRadiusLimit = 13.8;
-  camera.upperRadiusLimit = 13.8;
-  camera.lowerBetaLimit = 1.19;
-  camera.upperBetaLimit = 1.19;
+  camera.fov = 0.76;
+  camera.lowerRadiusLimit = 15.2;
+  camera.upperRadiusLimit = 15.2;
+  camera.lowerBetaLimit = 1.16;
+  camera.upperBetaLimit = 1.16;
   camera.panningSensibility = 0;
   camera.wheelPrecision = 1000000;
   camera.detachControl();
@@ -669,7 +717,7 @@ async function createGame() {
   const vehicle = createVehicle(scene, materials);
   vehicle.root.position.set(2.25, 0, 5);
   vehicle.root.scaling.set(1.12, 1.12, 1.12);
-  camera.target = new Vector3(2.25, 1.48, 5);
+  camera.target = new Vector3(2.25, 1.52, 4.7);
   const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
