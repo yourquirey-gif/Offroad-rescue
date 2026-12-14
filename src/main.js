@@ -540,7 +540,7 @@ async function createGame() {
     engine.setHardwareScalingLevel(scale);
     scene.meshes.forEach(mesh => { mesh.receiveShadows = quality !== "low"; });
   });
-camera sensitivity handler  shadows.useBlurExponentialShadowMap = true;
+  shadows.useBlurExponentialShadowMap = true;
   shadows.blurKernel = 16;
   shadows.usePercentageCloserFiltering = true;
   shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
