@@ -210,6 +210,34 @@ function createVehicle(scene, materials) {
   addBox("side-step-right",{width:.18,height:.12,depth:2.2},[1.14,.69,-.05],materials.metal);
   addBox("mirror-left",{width:.16,height:.13,depth:.28},[-1.04,1.83,.76],materials.metal);
   addBox("mirror-right",{width:.16,height:.13,depth:.28},[1.04,1.83,.76],materials.metal);
+  addBox("hood-panel",{width:1.68,height:.1,depth:1.05},[0,1.43,1.48],materials.vehiclePaint);
+  addBox("hood-center-ridge",{width:.09,height:.07,depth:.85},[0,1.51,1.5],materials.metal);
+  addBox("front-skid-plate",{width:1.45,height:.1,depth:.42},[0,.68,2.18],materials.metal);
+  for(const x of [-.42,-.14,.14,.42]) addBox("grille-vertical-slat",{width:.055,height:.3,depth:.055},[x,1.12,2.11],materials.metal);
+  for(const x of [-1.12,1.12]){
+    addBox("wheel-arch-flare",{width:.16,height:.22,depth:1.28},[x,1.02,1.34],materials.metal);
+    addBox("rear-wheel-arch-flare",{width:.16,height:.22,depth:1.28},[x,1.02,-1.35],materials.metal);
+    addBox("door-handle",{width:.24,height:.055,depth:.055},[x*.88,1.72,-.38],materials.metal);
+    addBox("rear-quarter-guard",{width:.12,height:.62,depth:.7},[x*.99,1.24,-1.12],materials.vehiclePaint);
+  }
+  const hubMat=makePBR(scene,"wheel-hub-steel","#9a9d91",.32,.82);
+  for(const [x,y,z] of wheelPositions){
+    const hub=MeshBuilder.CreateCylinder("wheel-hub",{diameter:.38,height:.37,tessellation:16},scene);
+    hub.rotation.z=Math.PI/2;hub.position.set(x+(x<0?-.19:.19),y,z);hub.parent=root;hub.material=hubMat;details.push(hub);
+  }
+  addBox("rear-bumper",{width:2.2,height:.2,depth:.2},[0,.82,-2.12],materials.metal);
+  addBox("rear-left-tail-lamp",{width:.22,height:.42,depth:.08},[-.88,1.22,-2.1],lampMat);
+  addBox("rear-right-tail-lamp",{width:.22,height:.42,depth:.08},[.88,1.22,-2.1],lampMat);
+  addBox("rescue-equipment-case",{width:.7,height:.32,depth:.7},[.55,2.55,-.25],materials.metal);
+  addBox("roof-antenna",{width:.035,height:.8,depth:.035},[-.72,2.86,-.9],materials.metal);
+  const beaconRed=new PBRMaterial("roof-beacon-red",scene);
+  beaconRed.albedoColor=new Color3(.7,.04,.025);beaconRed.emissiveColor=new Color3(.8,.035,.015);
+  const beaconBlue=new PBRMaterial("roof-beacon-blue",scene);
+  beaconBlue.albedoColor=new Color3(.025,.12,.65);beaconBlue.emissiveColor=new Color3(.025,.08,.8);
+  for(const [x,mat] of [[-.28,beaconRed],[.28,beaconBlue]]){
+    const beacon=MeshBuilder.CreateSphere("roof-emergency-beacon",{diameter:.2},scene);
+    beacon.position.set(x,2.72,.15);beacon.parent=root;beacon.material=mat;details.push(beacon);
+  }
   const spare=MeshBuilder.CreateCylinder("rear-spare-tyre",{diameter:.86,height:.28,tessellation:24},scene);
   spare.rotation.z=Math.PI/2;spare.position.set(0,1.18,-2.08);spare.parent=root;spare.material=materials.rubber;details.push(spare);
   return {root,meshes:[chassis,cabin,glass,...wheels,bumper,...details]};
@@ -296,9 +324,10 @@ function createCinematicLandmarks(scene, materials, shadows) {
   const tailRotor=MeshBuilder.CreateBox("helicopter-tail-rotor",{width:.12,height:2.2,depth:.12},scene);
   tailRotor.position.set(.28,.2,-5.05);tailRotor.parent=heli;tailRotor.material=towerDark;
   heli.position.set(3,15,-11);heli.rotation.y=-.35;
-  return {heli,rotor,tailRotor,beacon};
+  return {heli,rotor,tailRotor,beacon,waterfall:fall,pool};
 }
-\nasync function createGame() {
+
+async function createGame() {
   setLoading(8, "Checking browser graphics…");
 
   // Babylon.js v8 does not expose Engine.IsSupported() in this build.
@@ -437,7 +466,8 @@ function createCinematicLandmarks(scene, materials, shadows) {
   setLoading(82, "Preparing the rescue vehicle…");
   const vehicle = createVehicle(scene, materials);
   vehicle.root.position.set(0, 0, 8);
-  camera.target = new Vector3(0, 1.1, 8);\n  const cinematic = createCinematicLandmarks(scene, materials, shadows);
+  camera.target = new Vector3(0, 1.1, 8);
+  const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
   ground.receiveShadows = true;
@@ -448,7 +478,16 @@ function createCinematicLandmarks(scene, materials, shadows) {
 
   setLoading(94, "Finalizing the scene…");
 
-  scene.onBeforeRenderObservable.add(()=>{\n    const t=performance.now()/1000;\n    cinematic.rotor.rotation.y=t*18;\n    cinematic.tailRotor.rotation.z=t*24;\n    cinematic.heli.position.x=3+Math.sin(t*.16)*1.7;\n    cinematic.heli.position.y=15+Math.sin(t*.7)*.28;\n    cinematic.heli.rotation.z=Math.sin(t*.16)*.025;\n    cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
+  scene.onBeforeRenderObservable.add(()=>{
+    const t=performance.now()/1000;
+    cinematic.rotor.rotation.y=t*18;
+    cinematic.tailRotor.rotation.z=t*24;
+    cinematic.heli.position.x=3+Math.sin(t*.16)*1.7;
+    cinematic.heli.position.y=15+Math.sin(t*.7)*.28;
+    cinematic.heli.rotation.z=Math.sin(t*.16)*.025;
+    cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
+    cinematic.waterfall.position.y=9.6+Math.sin(t*2.4)*.035;
+    cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;
     if(performance.now()-lastCameraInput>1600){
       camera.alpha-=engine.getDeltaTime()/1000*.018;
     }
