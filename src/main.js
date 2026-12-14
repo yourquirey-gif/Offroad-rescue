@@ -246,6 +246,7 @@ function createVehicle(scene, materials) {
   glass.parent = root;
   glass.material = materials.glass;
 
+  const details=[];
   const wheelPositions = [
     [-1.08, 0.62, 1.34],
     [1.08, 0.62, 1.34],
@@ -277,7 +278,6 @@ function createVehicle(scene, materials) {
 
   const bumper = MeshBuilder.CreateBox("front-bumper", {width:2.28,height:.22,depth:.24}, scene);
   bumper.position.set(0,.83,2.12); bumper.parent=root; bumper.material=materials.metal;
-  const details=[];
   const addBox=(name,size,pos,material)=>{
     const mesh=MeshBuilder.CreateBox(name,size,scene);mesh.position.set(...pos);mesh.parent=root;mesh.material=material;details.push(mesh);return mesh;
   };
@@ -539,7 +539,8 @@ async function createGame() {
 
   const shadows = new ShadowGenerator(window.innerWidth < 700 ? 1024 : 2048, sun);
   shadows.useBlurExponentialShadowMap = true;
-  shadows.blurKernel = 16;\n  shadows.usePercentageCloserFiltering = true;\n  shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
+  shadows.blurKernel = 16;
+  shadows.usePercentageCloserFiltering = true;\n  shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
 
   setLoading(66, "Growing the forest…");
   const treePositions = [
@@ -548,7 +549,10 @@ async function createGame() {
     [-24, -29, 1.9], [24, -31, 1.75], [-28, 3, 1.8], [29, 7, 1.9],
     [-21, 34, 1.5], [22, 37, 1.6], [-7, 43, 1.45], [8, 47, 1.5],
     [-32,-12,2.0],[-34,16,1.8],[-27,47,1.7],[31,-10,1.9],[34,20,1.8],[29,48,1.65],
-    [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8],\n    [-39,-18,2.1],[-42,2,2.2],[-39,28,2.0],[-27,55,1.8],[-12,58,1.6],\n    [39,-18,2.1],[42,3,2.25],[39,28,2.0],[27,55,1.8],[12,58,1.6],\n    [-6,-58,1.5],[6,-60,1.55],[-22,-61,1.8],[22,-62,1.85]
+    [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8],
+    [-39,-18,2.1],[-42,2,2.2],[-39,28,2.0],[-27,55,1.8],[-12,58,1.6],
+    [39,-18,2.1],[42,3,2.25],[39,28,2.0],[27,55,1.8],[12,58,1.6],
+    [-6,-58,1.5],[6,-60,1.55],[-22,-61,1.8],[22,-62,1.85]
   ];
   for (const [x, z, scale] of treePositions) {
     const treeParts = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
