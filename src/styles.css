@@ -56,3 +56,40 @@ h1 em { display: block; margin-top: 9px; color: #d8b567; font-style: normal; }
 
 /* Phase 2 driving interface */
 .driving-hud{position:absolute;z-index:3;left:34px;bottom:76px;display:flex;align-items:center;gap:14px;pointer-events:none;text-shadow:0 2px 8px #000}.speed-readout{display:flex;align-items:baseline;gap:6px}.speed-readout strong{font:800 38px/.9 "Barlow Condensed",sans-serif;color:#f5f0df;font-variant-numeric:tabular-nums}.speed-readout span,.drive-help{font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.75);font-weight:700}.gear-readout{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(216,181,103,.7);color:#e5c477;font:800 13px "Barlow Condensed",sans-serif}.mobile-controls{display:none;position:absolute;z-index:4;inset:auto 16px 68px;align-items:end;justify-content:space-between;pointer-events:none}.drive-button{pointer-events:auto;border:1px solid rgba(255,255,255,.32);border-radius:14px;background:rgba(12,22,17,.72);color:#fff;min-width:54px;min-height:54px;padding:10px;font:800 11px "DM Sans",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}.drive-button:active,.drive-button.active{background:rgba(191,119,55,.9);border-color:#f0c77b}.brake-button{margin-left:auto;margin-right:8px;min-width:64px}.throttle-button{min-width:64px;background:rgba(71,117,68,.8)}@media(max-width:640px){.mobile-controls{display:flex}.driving-hud{left:16px;bottom:140px}.drive-help{display:none}.speed-readout strong{font-size:32px}}@media(hover:none){.mobile-controls{display:flex}}
+
+/* Cinematic lobby */
+.cinematic-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,12,8,.72) 0%,rgba(5,12,8,.42) 45%,rgba(5,12,8,.12) 100%),linear-gradient(0deg,rgba(4,9,6,.72),transparent 24%,rgba(4,9,6,.28));}
+.intro-panel{transition:opacity .55s ease,visibility .55s ease}.intro-panel.is-hidden{opacity:0;visibility:hidden}
+#lobby{position:absolute;z-index:3;inset:86px 34px 58px;display:grid;grid-template-columns:230px minmax(300px,510px);align-content:center;gap:clamp(24px,5vw,76px);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .65s ease,transform .65s ease,visibility .65s ease;pointer-events:none}
+#lobby.visible{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
+.lobby-nav{display:flex;flex-direction:column;align-self:stretch;min-height:390px;padding:24px 0;border-left:1px solid rgba(224,190,117,.4);background:linear-gradient(90deg,rgba(7,14,10,.34),transparent)}
+.nav-caption{padding:0 20px 22px;color:#d7b15e;font-size:9px;letter-spacing:.24em;font-weight:800}
+.nav-item{position:relative;display:flex;align-items:center;gap:13px;width:100%;padding:16px 20px;border:0;border-left:2px solid transparent;background:transparent;color:rgba(245,243,231,.66);text-align:left;font:700 11px "DM Sans",sans-serif;letter-spacing:.11em;cursor:pointer;transition:all .2s}
+.nav-item span{color:rgba(216,181,103,.58);font:700 10px "Barlow Condensed",sans-serif}
+.nav-item:hover,.nav-item.active{color:#fff;background:linear-gradient(90deg,rgba(216,181,103,.16),transparent);border-left-color:#d8b567}
+.nav-item.active span{color:#e8c77d}.nav-spacer{flex:1}.quit-item{margin-top:14px;color:rgba(255,255,255,.45)}
+.lobby-content{position:relative;display:flex;flex-direction:column;align-self:center;max-width:510px;min-height:380px;padding:5px 0 22px}
+.content-topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:38px}
+.live-tag,.version-tag{font-size:9px;font-weight:800;letter-spacing:.16em;color:rgba(255,255,255,.65)}
+.live-tag i,.home-meta i{display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#9cc17a;box-shadow:0 0 10px #9cc17a}
+.version-tag{color:rgba(255,255,255,.38)}
+.panel-heading .eyebrow{margin-bottom:11px}
+.panel-heading h2{max-width:500px;margin:0;color:#f5f0df;font:900 clamp(31px,4.2vw,52px)/.98 "Barlow Condensed",Impact,sans-serif;letter-spacing:.01em;text-shadow:0 3px 18px #0008}
+.panel-content{margin-top:22px;max-width:440px}
+.panel-lead{margin:0 0 10px;color:#dfbd72;font-size:10px;font-weight:800;letter-spacing:.2em}
+.panel-copy{max-width:390px;margin:0 0 25px;color:rgba(245,243,231,.76);font-size:13px;line-height:1.8}
+.primary-action{display:flex;align-items:center;justify-content:space-between;gap:40px;min-width:235px;padding:16px 19px;border:1px solid #e0bd73;background:#d2a957;color:#171b14;font:900 12px "DM Sans",sans-serif;letter-spacing:.12em;cursor:pointer;clip-path:polygon(0 0,94% 0,100% 22%,100% 100%,0 100%);transition:background .2s,transform .2s}
+.primary-action:hover{background:#f0ce83;transform:translateY(-2px)}.primary-action span{font-size:19px}
+.home-meta{display:flex;flex-wrap:wrap;gap:24px;margin-top:34px;color:rgba(255,255,255,.52);font-size:8px;font-weight:800;letter-spacing:.14em}
+.panel-footer{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px;border-top:1px solid rgba(255,255,255,.13);color:rgba(255,255,255,.35);font-size:8px;letter-spacing:.14em}
+.vehicle-card,.mission-card{display:flex;align-items:center;gap:13px;margin:9px 0;padding:12px 13px;border:1px solid rgba(255,255,255,.16);background:rgba(7,14,10,.5)}
+.vehicle-card.selected{border-color:rgba(220,183,105,.8);background:rgba(194,150,72,.12)}
+.vehicle-icon{color:#e1b968;font-size:25px}.vehicle-card div,.mission-card div{display:grid;gap:5px;flex:1}.vehicle-card strong,.mission-card strong{font-size:10px;letter-spacing:.1em}.vehicle-card small,.mission-card small{color:rgba(255,255,255,.53);font-size:9px;line-height:1.5}.vehicle-card b,.mission-card b{font-size:7px;letter-spacing:.1em;color:#d7b15e}.vehicle-card.locked,.mission-card.dim{opacity:.52}
+.mission-card>span{color:#d7b15e;font:800 22px "Barlow Condensed",sans-serif}
+.panel-note{color:rgba(255,255,255,.45);font-size:9px;line-height:1.6;margin:14px 0 0}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.13);color:rgba(255,255,255,.78);font-size:9px;font-weight:800;letter-spacing:.1em}
+.setting-row select{max-width:145px;padding:8px 10px;border:1px solid rgba(255,255,255,.24);background:#17231b;color:#f4efdf;font-size:10px}.setting-row input{width:130px;accent-color:#d7b15e}
+.lobby-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:0 2px;color:rgba(255,255,255,.42);font-size:8px;font-weight:700;letter-spacing:.14em;pointer-events:none}
+@media(max-width:760px){#lobby{inset:78px 18px 58px;grid-template-columns:1fr;gap:14px;align-content:start;overflow-y:auto;padding-bottom:30px}.lobby-nav{min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:9px 0 7px;border-left:0;border-bottom:1px solid rgba(224,190,117,.3);background:rgba(7,14,10,.3)}.nav-caption{grid-column:1/-1;padding:0 10px 7px}.nav-item{padding:11px 9px;font-size:9px;gap:8px}.nav-spacer{display:none}.quit-item{margin:0}.lobby-content{min-height:0;padding:5px 0 18px}.content-topline{margin-bottom:20px}.panel-heading h2{font-size:38px}.panel-content{margin-top:15px}.panel-footer{padding-top:13px}.lobby-bottom{font-size:7px}.phase-pill{font-size:7px;letter-spacing:.06em;padding:8px}}
+@media(max-width:420px){.brand-copy strong{font-size:13px}.brand-copy small{font-size:7px}.phase-pill{max-width:150px;text-align:center;line-height:1.5}.panel-heading h2{font-size:33px}.home-meta{gap:12px}.vehicle-card,.mission-card{padding:10px}.vehicle-card b,.mission-card b{font-size:6px}}
+@media(max-height:650px) and (min-width:761px){#lobby{top:72px;bottom:45px;grid-template-columns:190px minmax(280px,480px)}.lobby-nav{min-height:320px}.content-topline{margin-bottom:18px}.lobby-content{min-height:310px}.panel-content{margin-top:14px}}
