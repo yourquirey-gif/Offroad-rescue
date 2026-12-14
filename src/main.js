@@ -276,7 +276,7 @@ function createCinematicLandmarks(scene, materials, shadows) {
   pool.rotation.x=Math.PI/2;pool.position.set(23,0.12,-34);pool.scaling.x=1.7;pool.material=water;
 
   // Timber rescue lookout tower on the right side of the valley.
-  const towerX=15.5,towerZ=3.5;
+  const towerX=22,towerZ=-35;
   const addBox=(name,size,pos,mat)=>{
     const m=MeshBuilder.CreateBox(name,size,scene);m.position.set(...pos);m.material=mat;return m;
   };
@@ -323,7 +323,7 @@ function createCinematicLandmarks(scene, materials, shadows) {
   }
   const tailRotor=MeshBuilder.CreateBox("helicopter-tail-rotor",{width:.12,height:2.2,depth:.12},scene);
   tailRotor.position.set(.28,.2,-5.05);tailRotor.parent=heli;tailRotor.material=towerDark;
-  heli.position.set(3,15,-11);heli.rotation.y=-.35;
+  heli.position.set(2,17,-20);heli.rotation.y=-.35;
   return {heli,rotor,tailRotor,beacon,waterfall:fall,pool};
 }
 
@@ -359,23 +359,23 @@ async function createGame() {
 
   setLoading(20, "Building Pinewood Valley…");
   const scene = new Scene(engine);
-  scene.clearColor = new Color4(0.48, 0.59, 0.62, 1);
-  scene.ambientColor = new Color3(0.28, 0.3, 0.26);
+  scene.clearColor = new Color4(0.55, 0.68, 0.73, 1);
+  scene.ambientColor = new Color3(0.42, 0.44, 0.38);
   scene.collisionsEnabled = true;
   scene.fogMode = Scene.FOGMODE_EXP2;
-  scene.fogDensity = 0.0022;
-  scene.fogColor = new Color3(0.48, 0.59, 0.62);
+  scene.fogDensity = 0.00125;
+  scene.fogColor = new Color3(0.55, 0.68, 0.73);
 
   const camera = new ArcRotateCamera(
     "third-person-orbit-camera",
-    -Math.PI / 2.35,
-    Math.PI / 2.75,
-    15,
-    new Vector3(0, 1.2, 0),
+    -Math.PI / 2.15,
+    1.18,
+    25,
+    new Vector3(0, 2.2, 2),
     scene
   );
-  camera.lowerRadiusLimit = 8;
-  camera.upperRadiusLimit = 28;
+  camera.lowerRadiusLimit = 13;
+  camera.upperRadiusLimit = 34;
   camera.lowerBetaLimit = 0.55;
   camera.upperBetaLimit = 1.42;
   camera.wheelPrecision = 45;
@@ -388,7 +388,7 @@ async function createGame() {
 
   setLoading(36, "Preparing natural materials…");
   const materials = {
-    ground: makePBR(scene, "pinewood-soil", "#514d3c", 1),
+    ground: makePBR(scene, "pinewood-soil", "#46533b", 1),
     road: makePBR(scene, "packed-dirt-road", "#78664a", 0.98),
     bark: makePBR(scene, "tree-bark", "#46372b", 1),
     foliage: makePBR(scene, "pine-needles", "#263f31", 1),
@@ -426,28 +426,30 @@ async function createGame() {
   road.position.set(0, 0.025, -12);
   road.material = materials.road;
   road.receiveShadows = true;
-  const rescueBase = createRescueBase(scene, materials);
+  const rescueBase = null; // Main menu is an open wilderness scene; no oversized hangar apron.
 
   const hemi = new HemisphericLight("sky-fill", new Vector3(0, 1, 0), scene);
-  hemi.intensity = 0.72;
+  hemi.intensity = 0.92;
   hemi.diffuse = new Color3(0.79, 0.83, 0.78);
   hemi.groundColor = new Color3(0.27, 0.29, 0.24);
 
   const sun = new DirectionalLight("late-afternoon-sun", new Vector3(-0.55, -1, 0.38), scene);
   sun.position = new Vector3(35, 55, -25);
-  sun.intensity = 2.0;
+  sun.intensity = 2.35;
   sun.diffuse = new Color3(1, 0.88, 0.69);
 
-  const shadows = new ShadowGenerator(1024, sun);
+  const shadows = new ShadowGenerator(2048, sun);
   shadows.useBlurExponentialShadowMap = true;
   shadows.blurKernel = 16;
 
   setLoading(66, "Growing the forest…");
   const treePositions = [
-    [-12, -18, 1.4], [-16, -5, 1.1], [-13, 10, 1.5], [-19, 24, 1.2],
-    [12, -22, 1.3], [16, -8, 1.5], [13, 9, 1.2], [19, 25, 1.45],
-    [-25, -32, 1.8], [25, -34, 1.6], [-29, 5, 1.7], [28, 8, 1.8],
-    [-22, 35, 1.4], [23, 38, 1.5], [-8, 42, 1.3], [9, 46, 1.4]
+    [-10, -15, 1.5], [-14, -4, 1.25], [-12, 9, 1.65], [-18, 22, 1.35],
+    [10, -20, 1.45], [14, -7, 1.6], [12, 10, 1.35], [18, 23, 1.55],
+    [-24, -29, 1.9], [24, -31, 1.75], [-28, 3, 1.8], [29, 7, 1.9],
+    [-21, 34, 1.5], [22, 37, 1.6], [-7, 43, 1.45], [8, 47, 1.5],
+    [-32,-12,2.0],[-34,16,1.8],[-27,47,1.7],[31,-10,1.9],[34,20,1.8],[29,48,1.65],
+    [-8,-38,1.55],[8,-42,1.7],[-18,-48,1.9],[18,-52,1.8]
   ];
   for (const [x, z, scale] of treePositions) {
     const [trunk, crown] = createTree(scene, x, z, scale, materials, terrainHeight(x, z));
@@ -465,8 +467,9 @@ async function createGame() {
 
   setLoading(82, "Preparing the rescue vehicle…");
   const vehicle = createVehicle(scene, materials);
-  vehicle.root.position.set(0, 0, 8);
-  camera.target = new Vector3(0, 1.1, 8);
+  vehicle.root.position.set(0, 0, 5);
+  vehicle.root.scaling.setAll(1.28);
+  camera.target = new Vector3(0, 2.0, 5);
   const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
@@ -482,7 +485,7 @@ async function createGame() {
     const t=performance.now()/1000;
     cinematic.rotor.rotation.y=t*18;
     cinematic.tailRotor.rotation.z=t*24;
-    cinematic.heli.position.x=3+Math.sin(t*.16)*1.7;
+    cinematic.heli.position.x=2+Math.sin(t*.16)*1.7;
     cinematic.heli.position.y=15+Math.sin(t*.7)*.28;
     cinematic.heli.rotation.z=Math.sin(t*.16)*.025;
     cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
