@@ -301,7 +301,7 @@ async function createGame() {
   });
 
   engine.runRenderLoop(() => {
-    if (!scene.isDisposed()) scene.render();
+    if (!scene.isDisposed) scene.render();
   });
 
   const resize = () => engine.resize();
