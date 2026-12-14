@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101322">
+<title>FLIP IT — Color Logic Puzzle</title>
+<style>
+:root{color-scheme:dark;--bg:#101322;--panel:#1b2238;--line:#35415f;--muted:#a4aec8;--cyan:#59e1dc;--yellow:#ffd36b;--white:#f5f7ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px 32px;background:radial-gradient(ellipse at 50% -15%,#29345b 0%,#151a2d 44%,var(--bg) 80%);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center}.app{width:min(100%,650px)}header{text-align:center;margin:8px 0 22px}.logo{font-size:clamp(2.5rem,9vw,4rem);font-weight:1000;letter-spacing:.12em;line-height:1;text-shadow:0 5px 0 #26314f,0 0 32px #59e1dc44}.logo span{color:var(--cyan)}.tag{color:var(--muted);letter-spacing:.2em;font-size:.7rem;font-weight:850;margin-top:10px}.top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}.stats{display:flex;gap:8px}.pill{background:#202840;border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-weight:850;font-size:.9rem;min-width:75px}.pill small{display:block;color:var(--muted);font-size:.62rem;letter-spacing:.12em;margin-bottom:3px}.panel{background:linear-gradient(145deg,#202840,#171d30);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 50px #0005}.goal{text-align:center;color:var(--muted);font-size:.9rem;margin:0 0 14px}.goal strong{color:var(--cyan)}.progress{height:7px;border-radius:99px;background:#303954;overflow:hidden;margin:0 0 15px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#9af4bc);border-radius:99px;transition:width .2s}.board-wrap{display:flex;justify-content:center;padding:5px 0 14px}.board{width:min(100%,430px);display:grid;grid-template-columns:repeat(5,1fr);gap:9px;touch-action:manipulation}.tile{aspect-ratio:1;border:0;border-radius:14px;background:linear-gradient(145deg,#3b4767,#28324c);box-shadow:inset 0 2px 2px #ffffff16,0 5px 0 #151b2c;cursor:pointer;position:relative;transition:transform .1s,background .16s,box-shadow .16s;outline:2px solid transparent;outline-offset:2px;padding:0}.tile:before{content:"";position:absolute;inset:25%;border-radius:50%;background:#596783;opacity:.45;transition:all .16s}.tile.on{background:linear-gradient(145deg,#70f0e5,#31bdbd);box-shadow:inset 0 2px 4px #ffffff88,0 5px 0 #177c83,0 0 22px #48d8d266}.tile.on:before{background:#eaffff;opacity:.9;inset:31%;box-shadow:0 0 12px #fff}.tile:active{transform:translateY(3px);box-shadow:inset 0 2px 4px #0002,0 2px 0 #151b2c}.tile:focus-visible{outline-color:var(--yellow)}.status{min-height:24px;text-align:center;color:var(--muted);font-size:.86rem;margin:0 0 14px}.status b{color:var(--yellow)}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.btn{border:1px solid #3a4765;background:#29334e;color:var(--white);border-radius:13px;padding:13px 8px;font-weight:850;font-size:.84rem;cursor:pointer}.btn:hover{filter:brightness(1.14)}.btn:active{transform:scale(.98)}.btn.primary{background:linear-gradient(135deg,#5ce1d9,#41bfc4);color:#10232c;border:0}.btn:disabled{opacity:.38;cursor:not-allowed}.bottom{display:flex;justify-content:space-between;gap:10px;margin-top:14px;color:var(--muted);font-size:.74rem}.how{margin-top:16px}.how summary{cursor:pointer;color:#cbd5ee;font-weight:800}.how p{color:var(--muted);font-size:.84rem;line-height:1.55}.modal{position:fixed;inset:0;background:#080b15d9;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal.show{display:flex}.modal-card{width:min(100%,360px);text-align:center;background:#202840;border:1px solid #526080;border-radius:24px;padding:26px;box-shadow:0 20px 80px #0009}.modal-card h2{font-size:2rem;margin:4px 0 8px}.modal-card p{color:var(--muted);line-height:1.5}.modal-card .btn{width:100%;margin-top:10px}@media(max-width:430px){body{padding:14px 10px 24px}.panel{padding:13px;border-radius:18px}.board{gap:7px}.tile{border-radius:11px}.pill{padding:8px 10px;min-width:66px}.btn{padding:12px 5px;font-size:.78rem}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="logo">FLIP <span>IT</span></div><div class="tag">THINK • TAP • SOLVE</div></header>
+<div class="top"><div class="pill"><small>LEVEL</small><span id="level">01 / 30</span></div><div class="stats"><div class="pill"><small>MOVES</small><span id="moves">0</span></div><div class="pill"><small>BEST</small><span id="best">—</span></div></div></div>
+<section class="panel">
+<p class="goal">Turn every glowing tile <strong>OFF</strong> to solve the board.</p>
+<div class="progress"><div id="progress"></div></div>
+<div class="board-wrap"><div class="board" id="board" aria-label="Five by five puzzle board"></div></div>
+<p class="status" id="status" aria-live="polite">Tap a tile to flip it and its neighbours.</p>
+<div class="actions"><button class="btn" id="hint">✦ HINT</button><button class="btn" id="restart">↻ RESTART</button><button class="btn primary" id="next" disabled>NEXT LEVEL →</button></div>
+<div class="bottom"><span id="remaining">0 ACTIVE TILES</span><span>30 LEVELS</span></div>
+</section>
+<details class="how"><summary>How to play</summary><p>Tap any tile. That tile and the four tiles directly beside it (up, down, left and right) switch state. Turn every glowing tile off. You can use a hint if you get stuck.</p></details>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="winTitle"><div class="modal-card"><div style="font-size:2.4rem">✨</div><h2 id="winTitle">LEVEL CLEAR!</h2><p id="winMessage"></p><button class="btn primary" id="continue">CONTINUE →</button></div></div>
+<script>
+(()=> {
+ const N=5,COUNT=30,$=id=>document.getElementById(id),board=$('board');
+ let level=1,moves=0,grid=[],start=[],won=false;
+ let unlocked=Math.max(1,Math.min(COUNT,Number(localStorage.getItem('flipit-unlocked')||1)));
+ let records={};try{records=JSON.parse(localStorage.getItem('flipit-records')||'{}')}catch{}
+ const index=(r,c)=>r*N+c;
+ function toggle(a,r,c){if(r>=0&&r<N&&c>=0&&c<N)a[index(r,c)]^=1}
+ function press(a,i){let r=Math.floor(i/N),c=i%N;[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([y,x])=>toggle(a,r+y,c+x))}
+ function random(seed){let x=seed>>>0;return()=>((x=(x*1664525+1013904223)>>>0)/4294967296)}
+ function createBoard(l){let rand=random(93817+l*4211),a=Array(25).fill(0),count=Math.min(5+l*2,34);for(let i=0;i<count;i++)press(a,Math.floor(rand()*25));if(a.every(v=>!v))press(a,12);return a}
+ function render(){board.innerHTML='';grid.forEach((v,i)=>{let b=document.createElement('button');b.type='button';b.className='tile'+(v?' on':'');b.setAttribute('aria-label','Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+', '+(v?'lit':'off'));b.setAttribute('aria-pressed',String(!!v));b.addEventListener('click',()=>move(i));board.appendChild(b)});$('level').textContent=String(level).padStart(2,'0')+' / '+COUNT;$('moves').textContent=moves;$('best').textContent=records[level]??'—';$('remaining').textContent=grid.reduce((s,v)=>s+v,0)+' ACTIVE TILES';$('progress').style.width=(level/COUNT*100)+'%';$('next').disabled=!won}
+ function load(l){level=l;moves=0;won=false;grid=createBoard(level);start=grid.slice();$('modal').classList.remove('show');$('status').textContent='Tap a tile to flip it and its neighbours.';render()}
+ function move(i){if(won)return;press(grid,i);moves++;render();let left=grid.reduce((s,v)=>s+v,0);if(left===0){won=true;if(!records[level]||moves<records[level]){records[level]=moves;localStorage.setItem('flipit-records',JSON.stringify(records))}unlocked=Math.max(unlocked,Math.min(COUNT,level+1));localStorage.setItem('flipit-unlocked',unlocked);$('status').innerHTML='<b>Board cleared!</b> Nice work.';$('winMessage').textContent='You solved Level '+level+' in '+moves+' move'+(moves===1?'':'s')+'. '+(moves<=Math.max(3,Math.min(5+level*2,12))?'Excellent solving!':'Try again later to beat your score.');$('continue').textContent=level===COUNT?'PLAY AGAIN ↻':'NEXT LEVEL →';$('modal').classList.add('show');render()}else $('status').textContent=left+' active tile'+(left===1?'':'s')+' left. Keep going!'}
+ function solveHint(){if(won)return;let m=Array.from({length:25},(_,r)=>{let row=Array(26).fill(0);for(let c=0;c<25;c++){let t=Array(25).fill(0);press(t,c);row[c]=t[r]}row[25]=grid[r];return row});let pivot=0,pcols=[];for(let c=0;c<25;c++){let found=-1;for(let r=pivot;r<25;r++)if(m[r][c]){found=r;break}if(found<0)continue;[m[pivot],m[found]]=[m[found],m[pivot]];for(let r=0;r<25;r++)if(r!==pivot&&m[r][c])for(let k=c;k<=25;k++)m[r][k]^=m[pivot][k];pcols.push(c);pivot++}let sol=Array(25).fill(0);for(let r=0;r<pcols.length;r++)sol[pcols[r]]=m[r][25];let first=sol.findIndex(v=>v===1);if(first<0){$('status').textContent='No hint needed — try a different move.';return}$('status').innerHTML='Hint: try <b>row '+(Math.floor(first/5)+1)+', column '+(first%5+1)+'</b>.'}
+ $('hint').addEventListener('click',solveHint);$('restart').addEventListener('click',()=>{grid=start.slice();moves=0;won=false;$('status').textContent='Board reset. Find a new solution!';render()});function advance(){load(level===COUNT?1:level+1)}$('next').addEventListener('click',advance);$('continue').addEventListener('click',advance);load(1);
+})();
+</script>
+</body>
+</html>
