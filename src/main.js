@@ -550,7 +550,8 @@ async function createGame() {
   });
   shadows.useBlurExponentialShadowMap = true;
   shadows.blurKernel = 16;
-  shadows.usePercentageCloserFiltering = true;\n  shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
+  shadows.usePercentageCloserFiltering = true;
+  shadows.filteringQuality = ShadowGenerator.QUALITY_MEDIUM;
 
   setLoading(66, "Growing the forest…");
   const treePositions = [
@@ -604,7 +605,9 @@ async function createGame() {
     cinematic.heli.rotation.z=Math.sin(t*.16)*.025;
     cinematic.beacon.visibility=(Math.floor(t*2)%2===0)?1:.35;
     cinematic.waterfall.position.y=9.6+Math.sin(t*2.4)*.035;
-    cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;\n    vehicle.root.position.y=Math.sin(t*1.15)*.018;\n    vehicle.root.rotation.y=Math.sin(t*.22)*.018;
+    cinematic.pool.scaling.x=1.7+Math.sin(t*1.1)*.025;
+    vehicle.root.position.y=Math.sin(t*1.15)*.018;
+    vehicle.root.rotation.y=Math.sin(t*.22)*.018;
     if(performance.now()-lastCameraInput>1600){
       camera.alpha-=engine.getDeltaTime()/1000*.018;
     }
