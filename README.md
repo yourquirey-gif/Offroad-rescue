@@ -47,3 +47,8 @@ The production build is generated in `dist/`. Upload the complete contents of th
 - Loading and initialization states
 
 No vehicle physics, rescue missions, or CrazyGames monetization are implemented yet.
+
+
+## Deployment
+
+Production builds are deployed to GitHub Pages through the `Deploy OFFROAD RESCUE to GitHub Pages` workflow.
