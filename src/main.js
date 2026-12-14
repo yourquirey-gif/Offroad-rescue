@@ -151,8 +151,22 @@ function createVehicle(scene, materials) {
 async function createGame() {
   setLoading(8, "Checking browser graphics…");
 
-  if (!Engine.IsSupported()) {
-    throw new Error("WebGL is not supported or is disabled in this browser.");
+  // Babylon.js v8 does not expose Engine.IsSupported() in this build.
+  // Probe WebGL on a temporary canvas before creating the real engine.
+  let webGLAvailable = false;
+  try {
+    const testCanvas = document.createElement("canvas");
+    webGLAvailable = Boolean(
+      testCanvas.getContext("webgl2") ||
+      testCanvas.getContext("webgl") ||
+      testCanvas.getContext("experimental-webgl")
+    );
+  } catch (webglError) {
+    console.warn("[OFFROAD RESCUE] WebGL capability check failed:", webglError);
+  }
+
+  if (!webGLAvailable) {
+    throw new Error("WebGL is not supported or is disabled in this browser. Please enable hardware acceleration or try a supported browser.");
   }
 
   const engine = new Engine(canvas, true, {
