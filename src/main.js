@@ -555,17 +555,19 @@ async function createGame() {
 
   const camera = new ArcRotateCamera(
     "third-person-orbit-camera",
-    Math.PI / 2.15,
-    1.18,
-    25,
-    new Vector3(0, 2.2, 2),
+    2.18,
+    1.28,
+    18,
+    new Vector3(0, 2.05, 5),
     scene
   );
-  // Fixed reference-style lobby composition: camera never orbits, pans, zooms or auto-rotates.
-  camera.lowerRadiusLimit = 25;
-  camera.upperRadiusLimit = 25;
-  camera.lowerBetaLimit = 1.18;
-  camera.upperBetaLimit = 1.18;
+  // Reference composition: low front-left three-quarter view, with the Jeep framed to the right.
+  // Keep the camera completely fixed while lobby tabs change.
+  camera.fov = 0.72;
+  camera.lowerRadiusLimit = 18;
+  camera.upperRadiusLimit = 18;
+  camera.lowerBetaLimit = 1.28;
+  camera.upperBetaLimit = 1.28;
   camera.panningSensibility = 0;
   camera.detachControl();
 
@@ -663,8 +665,8 @@ async function createGame() {
   setLoading(82, "Preparing the rescue vehicle…");
   setLoading(78, "Preparing rescue 4×4…");
   const vehicle = createVehicle(scene, materials);
-  vehicle.root.position.z = 5;
-  camera.target = new Vector3(0, 1.9, 5);
+  vehicle.root.position.set(2.25, 0, 5);
+  camera.target = new Vector3(0, 2.05, 5);
   const cinematic = createCinematicLandmarks(scene, materials, shadows);
   for (const mesh of vehicle.meshes) shadows.addShadowCaster(mesh);
 
